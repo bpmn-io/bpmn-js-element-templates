@@ -13,7 +13,7 @@ import {
 
 import {
   isConditionMet as isConditionMetUtil
-} from './Condition';
+} from './util/conditionUtil';
 
 import {
   shouldCastToFeel,
