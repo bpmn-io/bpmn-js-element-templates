@@ -6,6 +6,8 @@ All notable changes to [bpmn-js-element-templates](https://github.com/bpmn-io/bp
 
 ___Note:__ Yet to be released changes appear here._
 
+* `FEAT`: add `analyzeCloudElementTemplateUpdate` to `bpmn-js-element-templates/core` to find the breaking changes of a template update or migration ([#328](https://github.com/bpmn-io/bpmn-js-element-templates/pull/328))
+
 ## 2.42.0
 
 * `FEAT`: offer _Change_ in every template menu ([#317](https://github.com/bpmn-io/bpmn-js-element-templates/issues/317), [#321](https://github.com/bpmn-io/bpmn-js-element-templates/pull/321))
