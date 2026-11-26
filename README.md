@@ -34,6 +34,30 @@ const modeler = new BpmnModeler({
 
 To set an element template from the properties panel, plug-in an [element template chooser](https://github.com/bpmn-io/element-template-chooser). To review the changes of a template update or migration, plug-in an [element template changelog](https://github.com/bpmn-io/element-template-changelog).
 
+### Checking updates
+
+Check which user input a template change loses, for example in template linting or before you publish a new version:
+
+```javascript
+import { checkCloudElementTemplateUpdate } from 'bpmn-js-element-templates/core';
+
+const findings = checkCloudElementTemplateUpdate(oldTemplate, newTemplate);
+
+// [
+//   {
+//     type: 'drop',
+//     reason: 'condition-changed',
+//     binding: { type: 'zeebe:input', name: 'authentication.type' },
+//     label: 'Type',
+//     oldPath: '/properties/2',
+//     when: [ { path: '/properties/1', isEmpty: false } ],
+//     message: 'Type: may not be carried over, condition changed'
+//   }
+// ]
+```
+
+Findings report user input that is discarded (`drop`), may become invalid (`invalidate`), or is read differently (`reinterpret`), along the [update paths](https://github.com/bpmn-io/element-templates/blob/main/docs/LIFE_CYCLE.md#update-paths) of the new template. Changed patterns need manual review. No findings does not mean an update is safe.
+
 ## Additional resources
 
 * [About element templates](https://github.com/bpmn-io/element-templates)
