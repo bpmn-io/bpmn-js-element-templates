@@ -1,7 +1,7 @@
 import CommandInterceptor from 'diagram-js/lib/command/CommandInterceptor';
 
 import { isObject } from 'min-dash';
-import { applyConditions } from '../Condition';
+import { applyConditions } from '../util/conditionUtil';
 import { findExtension } from '../Helper';
 import { getBusinessObject } from 'bpmn-js/lib/util/ModelUtil';
 

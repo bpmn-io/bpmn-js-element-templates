@@ -16,7 +16,7 @@ import { getPropertyValue, validateProperty } from '../../util/propertyUtil';
 
 import { getPropertyEntryId } from '../../util/customPropertyEntryIds';
 
-import { applyConditions } from '../../Condition';
+import { applyConditions } from '../../util/conditionUtil';
 
 export default function({ templates = [] }) {
 

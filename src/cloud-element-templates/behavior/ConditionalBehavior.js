@@ -1,6 +1,6 @@
 import {
   applyConditions
-} from '../Condition';
+} from '../util/conditionUtil';
 
 import { isObject } from 'min-dash';
 import CommandInterceptor from 'diagram-js/lib/command/CommandInterceptor';

@@ -65,7 +65,7 @@ import {
   ZEEBE_TASK_LISTENER
 } from '../util/bindingTypes';
 
-import { isConditionMet } from '../Condition';
+import { isConditionMet } from '../util/conditionUtil';
 import { isSubprocess } from '../../utils/ElementUtil';
 import { applyPreset } from '../util/presetUtil';
 

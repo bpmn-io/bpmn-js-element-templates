@@ -1,6 +1,6 @@
 import CommandInterceptor from 'diagram-js/lib/command/CommandInterceptor';
 
-import { applyConditions } from '../Condition';
+import { applyConditions } from '../util/conditionUtil';
 
 import {
   applyUpdateSteps,

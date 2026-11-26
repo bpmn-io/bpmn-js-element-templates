@@ -11,7 +11,7 @@ import {
 
 import { getTemplateId, getTemplateVersion } from '../Helper';
 
-import { applyConditions } from '../Condition';
+import { applyConditions } from '../util/conditionUtil';
 import { getPropertyValue } from '../util/propertyUtil';
 import { pathEquals } from '@bpmn-io/moddle-utils';
 
