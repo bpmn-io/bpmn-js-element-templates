@@ -102,6 +102,38 @@ describe('provider/element-template - sanitize', function() {
   });
 
 
+  it('should remove form clobbering attributes', function() {
+
+    // given
+    const html = '<h1 name="submit" id="action">Foo</h1><p name="cookie" id="cookie">Bar</p>';
+
+    // when
+    const sanitized = [ sanitizeHTML(html), sanitizeHTML(html) ];
+
+    // then
+    sanitized.forEach(result => {
+      expect(result).to.equal(
+        '<div xmlns="http://www.w3.org/1999/xhtml"><h1>Foo</h1><p>Bar</p></div>'
+      );
+    });
+  });
+
+
+  it('should keep safe id and name attributes', function() {
+
+    // given
+    const html = '<h1 name="foo" id="bar">Foo</h1>';
+
+    // when
+    const sanitized = sanitizeHTML(html);
+
+    // then
+    expect(sanitized).to.equal(
+      '<div xmlns="http://www.w3.org/1999/xhtml"><h1 id="bar" name="foo">Foo</h1></div>'
+    );
+  });
+
+
   describe('should remove <javascript:> href attributes', function() {
 
     it('basic', function() {
