@@ -247,6 +247,71 @@ describe('provider/cloud-element-templates - Validator', function() {
   });
 
 
+  describe('update paths', function() {
+
+    function createUpdatePathsTemplate(id, updatePaths) {
+      return {
+        $schema: 'https://unpkg.com/@camunda/zeebe-element-templates-json-schema/resources/schema.json',
+        id,
+        name: id,
+        version: 2,
+        appliesTo: [ 'bpmn:Task' ],
+        properties: [],
+        updatePaths
+      };
+    }
+
+
+    it('should accept update paths', function() {
+
+      // given
+      const templates = new Validator(moddle);
+
+      // when
+      templates.addAll([
+        createUpdatePathsTemplate('example.valid', [
+          { templateId: 'example.legacy', message: 'Migrate.' },
+          {
+            beforeVersion: 2,
+            changes: '- URL is now called endpoint.',
+            hints: [
+              {
+                from: { type: 'zeebe:input', name: 'url' },
+                to: { type: 'zeebe:input', name: 'endpoint' }
+              }
+            ]
+          }
+        ])
+      ]);
+
+      // then
+      expect(errors(templates)).to.be.empty;
+      expect(valid(templates)).to.have.length(1);
+    });
+
+
+    it('should reject malformed update paths', function() {
+
+      // given
+      const templates = new Validator(moddle);
+
+      // when
+      templates.addAll([
+        createUpdatePathsTemplate('example.not-a-list', 'x'),
+        createUpdatePathsTemplate('example.null-path', [ null ]),
+        createUpdatePathsTemplate('example.hints-not-a-list', [ { beforeVersion: 2, hints: {} } ]),
+        createUpdatePathsTemplate('example.hint-without-to', [
+          { beforeVersion: 2, hints: [ { from: { type: 'zeebe:input', name: 'url' } } ] }
+        ])
+      ]);
+
+      // then
+      expect(valid(templates)).to.be.empty;
+    });
+
+  });
+
+
   describe('schema version', function() {
 
     it('should accept when template and library have the same version', function() {
