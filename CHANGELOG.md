@@ -6,7 +6,14 @@ All notable changes to [bpmn-js-element-templates](https://github.com/bpmn-io/bp
 
 ___Note:__ Yet to be released changes appear here._
 
+## 2.41.0
+
+* `FEAT`: support template `updatePaths` to preserve user input when updating or migrating templates ([#315](https://github.com/bpmn-io/bpmn-js-element-templates/issues/315))
+* `FEAT`: add `elementTemplates.getUpdate` and `elementTemplates.getUpdateDetails` to get available updates or migrations of an element, and the attributed changes ([#315](https://github.com/bpmn-io/bpmn-js-element-templates/issues/315))
+* `FEAT`: add _Review changes_ action to the properties panel update notice, firing `elementTemplates.reviewChanges` ([#315](https://github.com/bpmn-io/bpmn-js-element-templates/issues/315))
+* `FEAT`: allow to get latest template regardless of compatibility via `getLatest(id, { incompatible: true })`
 * `FIX`: allow to import the library without DOM, e.g. in a Web Worker
+* `DEPS`: update to `@bpmn-io/element-templates-validator@2.27.0`
 
 ## 2.40.3
 
