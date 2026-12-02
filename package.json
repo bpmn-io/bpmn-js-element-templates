@@ -79,7 +79,7 @@
   "devDependencies": {
     "@babel/core": "^7.29.7",
     "@babel/plugin-transform-react-jsx": "^7.29.7",
-    "@bpmn-io/element-template-changelog": "^0.1.0",
+    "@bpmn-io/element-template-changelog": "^0.2.0",
     "@bpmn-io/element-template-chooser": "^3.0.0",
     "@bpmn-io/element-template-icon-renderer": "^1.0.0",
     "@bpmn-io/properties-panel": "^3.58.0",
