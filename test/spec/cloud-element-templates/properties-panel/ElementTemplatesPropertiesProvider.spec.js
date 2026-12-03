@@ -182,6 +182,33 @@ describe('provider/cloud-element-templates - ElementTemplatesPropertiesProvider'
     );
 
 
+    it('should keep header button on a single line', inject(
+      async function(elementRegistry, selection) {
+
+        // given
+        const element = elementRegistry.get('Task_2');
+
+        await act(() => {
+          selection.select(element);
+        });
+
+        const panel = domQuery('.bio-properties-panel', container);
+
+        // when
+        panel.style.width = '150px';
+
+        // then
+        const button = domQuery('.bio-properties-panel-template-update-available .bio-properties-panel-group-header-button', container);
+        const label = domQuery('span', button);
+        const header = domQuery('.bio-properties-panel-templates-group .bio-properties-panel-group-header', container);
+
+        expect(label.getBoundingClientRect().height).to.be.at.most(button.getBoundingClientRect().height);
+        expect(label.scrollWidth).to.be.above(label.clientWidth);
+        expect(button.getBoundingClientRect().right).to.be.at.most(header.getBoundingClientRect().right);
+      })
+    );
+
+
     it('should display error when template is not available', inject(
       async function(elementRegistry, selection) {
 
