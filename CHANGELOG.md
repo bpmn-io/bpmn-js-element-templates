@@ -6,6 +6,8 @@ All notable changes to [bpmn-js-element-templates](https://github.com/bpmn-io/bp
 
 ___Note:__ Yet to be released changes appear here._
 
+* `FEAT`: add `checkCloudElementTemplateUpdate` to `bpmn-js-element-templates/core` to check which user input a template update or migration loses ([#328](https://github.com/bpmn-io/bpmn-js-element-templates/pull/328))
+
 ## 2.41.0
 
 * `FEAT`: support template `updatePaths` to preserve user input when updating or migrating templates ([#315](https://github.com/bpmn-io/bpmn-js-element-templates/issues/315))
