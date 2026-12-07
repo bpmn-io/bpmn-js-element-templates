@@ -6,7 +6,7 @@ All notable changes to [bpmn-js-element-templates](https://github.com/bpmn-io/bp
 
 ___Note:__ Yet to be released changes appear here._
 
-* `FEAT`: offer _Change_ in every template menu, including outdated, migratable, deprecated, unknown and incompatible templates ([#317](https://github.com/bpmn-io/bpmn-js-element-templates/issues/317), [#321](https://github.com/bpmn-io/bpmn-js-element-templates/pull/321))
+* `FEAT`: offer _Change_ in every template menu ([#317](https://github.com/bpmn-io/bpmn-js-element-templates/issues/317), [#321](https://github.com/bpmn-io/bpmn-js-element-templates/pull/321))
 
 ## 2.41.0
 
