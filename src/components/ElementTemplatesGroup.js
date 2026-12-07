@@ -191,13 +191,10 @@ function SelectEntryTemplate({ element }) {
 
 function AppliedTemplate({ element }) {
   const translate = useService('translate'),
-        elementTemplates = useService('elementTemplates'),
-        eventBus = useService('eventBus');
-
-  const changeTemplate = () => eventBus.fire('elementTemplates.select', { element });
+        elementTemplates = useService('elementTemplates');
 
   const menuItems = [
-    { entry: translate('Change'), action: changeTemplate },
+    useChangeMenuItem(element),
     { entry: translate('Unlink'), action: () => elementTemplates.unlinkTemplate(element) },
     { entry: <RemoveTemplate />, action: () => elementTemplates.removeTemplate(element) }
   ];
@@ -218,6 +215,16 @@ function RemoveTemplate() {
   return <span class="bio-properties-panel-remove-template">{ translate('Remove') }</span>;
 }
 
+function useChangeMenuItem(element) {
+  const translate = useService('translate'),
+        eventBus = useService('eventBus');
+
+  return {
+    entry: translate('Change'),
+    action: () => eventBus.fire('elementTemplates.select', { element })
+  };
+}
+
 function UnknownTemplate({ element }) {
   const translate = useService('translate'),
         elementTemplates = useService('elementTemplates');
@@ -225,6 +232,7 @@ function UnknownTemplate({ element }) {
   const menuItems = [
     { entry: <NotFoundText /> },
     { separator: true },
+    useChangeMenuItem(element),
     { entry: translate('Unlink'), action: () => elementTemplates.unlinkTemplate(element) },
     { entry: <RemoveTemplate />, action: () => elementTemplates.removeTemplate(element) }
   ];
@@ -280,6 +288,7 @@ function OutdatedTemplate({ element, templateState }) {
     { separator: true },
     { entry: translate('Update'), action: () => elementTemplates.applyTemplate(element, newerTemplate) },
     ...(details.changes.length ? [ { entry: translate('Review changes'), action: reviewChanges } ] : []),
+    useChangeMenuItem(element),
     { entry: translate('Unlink'), action: () => elementTemplates.unlinkTemplate(element) },
     { entry: <RemoveTemplate />, action: () => elementTemplates.removeTemplate(element) }
   ];
@@ -342,6 +351,7 @@ function MigratableTemplate({ element, templateState }) {
       action: () => elementTemplates.applyTemplate(element, targetTemplate)
     },
     ...(details.changes.length ? [ { entry: translate('Review changes'), action: reviewChanges } ] : []),
+    useChangeMenuItem(element),
     { entry: translate('Unlink'), action: () => elementTemplates.unlinkTemplate(element) },
     { entry: <RemoveTemplate />, action: () => elementTemplates.removeTemplate(element) }
   ];
@@ -375,6 +385,7 @@ function DeprecatedTemplate({ element, templateState }) {
   const menuItems = [
     { entry: <DeprecationWarning template={ template } /> },
     { separator: true },
+    useChangeMenuItem(element),
     { entry: translate('Unlink'), action: () => elementTemplates.unlinkTemplate(element) },
     { entry: <RemoveTemplate />, action: () => elementTemplates.removeTemplate(element) }
   ];
@@ -416,6 +427,7 @@ function IncompatibleTemplate({ element }) {
   const menuItems = [
     { entry: <IncompatibleText /> },
     { separator: true },
+    useChangeMenuItem(element),
     { entry: translate('Unlink'), action: () => elementTemplates.unlinkTemplate(element) },
     { entry: <RemoveTemplate />, action: () => elementTemplates.removeTemplate(element) }
   ];
