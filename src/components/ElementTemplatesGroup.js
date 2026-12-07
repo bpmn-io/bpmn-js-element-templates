@@ -191,13 +191,10 @@ function SelectEntryTemplate({ element }) {
 
 function AppliedTemplate({ element }) {
   const translate = useService('translate'),
-        elementTemplates = useService('elementTemplates'),
-        eventBus = useService('eventBus');
-
-  const changeTemplate = () => eventBus.fire('elementTemplates.select', { element });
+        elementTemplates = useService('elementTemplates');
 
   const menuItems = [
-    { entry: translate('Change'), action: changeTemplate },
+    useChangeMenuItem(element),
     { entry: translate('Unlink'), action: () => elementTemplates.unlinkTemplate(element) },
     { entry: <RemoveTemplate />, action: () => elementTemplates.removeTemplate(element) }
   ];
@@ -354,6 +351,7 @@ function MigratableTemplate({ element, templateState }) {
       action: () => elementTemplates.applyTemplate(element, targetTemplate)
     },
     ...(details.changes.length ? [ { entry: translate('Review changes'), action: reviewChanges } ] : []),
+    useChangeMenuItem(element),
     { entry: translate('Unlink'), action: () => elementTemplates.unlinkTemplate(element) },
     { entry: <RemoveTemplate />, action: () => elementTemplates.removeTemplate(element) }
   ];

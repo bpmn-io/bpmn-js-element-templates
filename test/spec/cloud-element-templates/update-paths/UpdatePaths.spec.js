@@ -1013,6 +1013,26 @@ describe('provider/cloud-element-templates - update paths', function() {
         expect(domQuery('.bio-properties-panel-template-migration-available', container)).not.to.exist;
       }));
 
+
+      it('should change', inject(async function(elementRegistry, selection, eventBus) {
+
+        // given
+        const element = elementRegistry.get('SourceV1');
+
+        const selectSpy = spy();
+
+        eventBus.on('elementTemplates.select', selectSpy);
+
+        await act(() => selection.select(element));
+
+        // when
+        await clickMenuItem(container, 'Change');
+
+        // then
+        expect(selectSpy).to.have.been.calledOnce;
+        expect(selectSpy).to.have.been.calledWithMatch({ element });
+      }));
+
     });
 
   });
