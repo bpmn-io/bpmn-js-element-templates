@@ -1440,13 +1440,13 @@ describe('provider/cloud-element-templates - ElementTemplates', function() {
 
       // assume
       expect(
-        task.businessObject.extensionElements.values[0].inputParameters[0].source
+        findExtension(task, 'zeebe:IoMapping').inputParameters[0].source
       ).to.eql(
         'action1'
       );
 
       expect(
-        task.businessObject.extensionElements.values[1].type
+        findExtension(task, 'zeebe:TaskDefinition').type
       ).to.eql(
         'action1-value'
       );
@@ -1460,13 +1460,13 @@ describe('provider/cloud-element-templates - ElementTemplates', function() {
 
       // assume
       expect(
-        updatedTask.businessObject.extensionElements.values[0].inputParameters[0].source
+        findExtension(updatedTask, 'zeebe:IoMapping').inputParameters[0].source
       ).to.eql(
         'action1'
       );
 
       expect(
-        updatedTask.businessObject.extensionElements.values[1].type
+        findExtension(updatedTask, 'zeebe:TaskDefinition').type
       ).to.eql(
         'action1-value-2'
       );

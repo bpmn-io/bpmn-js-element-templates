@@ -121,11 +121,22 @@ export function applyConditions(element, elementTemplate) {
   };
 }
 
-export function isConditionMet(element, properties, property) {
+/**
+ * Check whether the condition of a property is met for an element, including
+ * conditions the element's context implies.
+ *
+ * @param {Element} element
+ * @param {Array<Object>} properties
+ * @param {Object} property
+ * @param {(property: Object) => any} [getValue] values to check, defaults to the element's
+ *
+ * @returns {boolean}
+ */
+export function isConditionMet(element, properties, property, getValue = property => getPropertyValue(element, property)) {
   return isPropertyActive(
     property,
     properties,
-    property => getPropertyValue(element, property),
+    getValue,
     property => isPropertyAllowed(element, property)
   );
 }
