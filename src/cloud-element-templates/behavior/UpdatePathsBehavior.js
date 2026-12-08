@@ -24,12 +24,10 @@ export default class UpdatePathsBehavior extends CommandInterceptor {
       const {
         element,
         oldTemplate,
-        newTemplate,
-        options = {}
+        newTemplate
       } = context;
 
-      // re-applications within the change carry the values already
-      if (options._movedValues || !oldTemplate || !newTemplate) {
+      if (!oldTemplate || !newTemplate) {
         return;
       }
 
@@ -38,16 +36,11 @@ export default class UpdatePathsBehavior extends CommandInterceptor {
       // values of inactive properties are not user input
       const { properties } = applyConditions(element, oldTemplate);
 
-      const movedValues = applyUpdateSteps(steps, binding => {
+      context.movedValues = applyUpdateSteps(steps, binding => {
         if (properties.some(property => isSameBinding(property.binding, binding))) {
           return getRawPropertyValue(element, { binding });
         }
       });
-
-      context.options = {
-        ...options,
-        _movedValues: movedValues
-      };
     }, true);
   }
 }

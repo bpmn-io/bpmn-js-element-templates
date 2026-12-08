@@ -9,8 +9,10 @@ import { normalizeBinding } from '../util/taskDefinition';
 
 
 /**
- * Checks the conditions of an element template and sets/resets the
- * corresponding properties on the element.
+ * Re-applies the template of an element when an edit changes which of its
+ * properties apply. Ignores the writes of a template change to its own
+ * element: the change decides conditions up front, and they show the element
+ * half-written.
  */
 export default class ConditionalBehavior extends CommandInterceptor {
 
@@ -18,17 +20,23 @@ export default class ConditionalBehavior extends CommandInterceptor {
    * @param {import('diagram-js/lib/core/EventBus').default} eventBus
    * @param {import('../ElementTemplates').default} elementTemplates
    * @param {import('diagram-js/lib/command/CommandStack').default} commandStack
-   * @param {import('bpmn-js/lib/features/modeling/BpmnFactory').default} bpmnFactory
-   * @param {import('didi').Injector} injector
    */
-  constructor(eventBus, elementTemplates, commandStack, bpmnFactory, injector) {
+  constructor(eventBus, elementTemplates, commandStack) {
     super(eventBus);
 
-    this._eventBus = eventBus;
     this._elementTemplates = elementTemplates;
     this._commandStack = commandStack;
-    this._bpmnFactory = bpmnFactory;
-    this._injector = injector;
+
+    // by id, as replacing an element keeps it
+    this._changing = new Set();
+
+    this.preExecute('propertiesPanel.zeebe.changeTemplate', ({ element }) => {
+      this._changing.add(element.id);
+    }, true);
+
+    this.postExecuted('propertiesPanel.zeebe.changeTemplate', ({ element }) => {
+      this._changing.delete(element.id);
+    }, true);
 
     // (1) save pre-conditional state before updating a property
     this.preExecute([
@@ -48,19 +56,17 @@ export default class ConditionalBehavior extends CommandInterceptor {
     this.postExecute([
       'element.updateProperties',
       'element.updateModdleProperties',
-      'propertiesPanel.zeebe.changeTemplate',
       'shape.move',
       'shape.create'
     ], this._applyConditions, true, this);
-
-    // (3) set conditions before changing the template
-    this.preExecute([
-      'propertiesPanel.zeebe.changeTemplate'
-    ], this._ensureConditional, true, this);
   }
 
   _saveConditionalState(context) {
     const element = context.element || context.shape;
+
+    if (this._changing.has(element.id)) {
+      return;
+    }
 
     const template = this._elementTemplates.get(element);
 
@@ -73,9 +79,7 @@ export default class ConditionalBehavior extends CommandInterceptor {
 
   _applyConditions(context, event) {
     const {
-      newTemplate,
-      oldTemplateWithConditions,
-      options
+      oldTemplateWithConditions: oldTemplate
     } = context;
 
     const element = context.element || context.shape;
@@ -86,10 +90,6 @@ export default class ConditionalBehavior extends CommandInterceptor {
     }
 
     const template = this._elementTemplates.get(element);
-
-    // new Template is persisted before applying default values,
-    // new conditions might apply after the defaults are present.
-    const oldTemplate = oldTemplateWithConditions || newTemplate;
 
     if (!template || !oldTemplate) {
       return;
@@ -102,32 +102,12 @@ export default class ConditionalBehavior extends CommandInterceptor {
       return;
     }
 
-    // do another pass to apply further conditional bindings
-    // newTemplate will always be the original template; it is filtered
-    // at a later step (3)
-    const changeContext = {
+    // re-apply the template, which settles its conditions
+    this._commandStack.execute('propertiesPanel.zeebe.changeTemplate', {
       element,
       newTemplate: template,
-      oldTemplate,
-      options
-    };
-
-    this._commandStack.execute('propertiesPanel.zeebe.changeTemplate', changeContext);
-  }
-
-  _ensureConditional(context) {
-    const {
-      element,
-      newTemplate
-    } = context;
-
-    if (!newTemplate) {
-      return;
-    }
-
-    // ensure conditions are applied before changing the template.
-    // `newTemplate` will always be the original template.
-    context.newTemplate = applyConditions(element, newTemplate);
+      oldTemplate
+    });
   }
 
 }
@@ -136,9 +116,7 @@ export default class ConditionalBehavior extends CommandInterceptor {
 ConditionalBehavior.$inject = [
   'eventBus',
   'elementTemplates',
-  'commandStack',
-  'bpmnFactory',
-  'injector'
+  'commandStack'
 ];
 
 

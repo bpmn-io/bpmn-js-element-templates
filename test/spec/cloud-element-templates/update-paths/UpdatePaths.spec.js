@@ -556,6 +556,29 @@ describe('provider/cloud-element-templates - update paths', function() {
     });
 
 
+    it('should terminate on conditions that do not settle', inject(function(elementTemplates) {
+
+      // given
+      const template = createTemplate(1, [
+        {
+          id: 'fallback',
+          type: 'String',
+          value: 'https://example.com',
+          binding: { type: 'zeebe:input', name: 'fallback' },
+          condition: { property: 'fallback', isEmpty: true }
+        }
+      ]);
+
+      elementTemplates.set([ template ]);
+
+      // when
+      const apply = () => createElement(template, {});
+
+      // then
+      expect(apply).to.throw('template <example.conditional>: conditions do not settle');
+    }));
+
+
     it('should not re-apply moved values on later changes', inject(function(bpmnFactory, commandStack, elementTemplates) {
 
       // given
@@ -654,6 +677,22 @@ describe('provider/cloud-element-templates - update paths', function() {
       ]);
 
 
+      it('should keep input guarded by mapped value', inject(function(elementTemplates) {
+
+        // given
+        elementTemplates.set([ restV2, restV3 ]);
+
+        const element = createElement(restV2, { method: 'post', body: '{ "id": 1 }' });
+
+        // when
+        const updated = elementTemplates.applyTemplate(element, restV3);
+
+        // then
+        expect(getInput(updated, 'method')).to.eql('POST');
+        expect(getInput(updated, 'body')).to.eql('{ "id": 1 }');
+      }));
+
+
       it('should remove input no longer guarded', inject(function(elementTemplates) {
 
         // given
@@ -667,6 +706,50 @@ describe('provider/cloud-element-templates - update paths', function() {
         // then
         expect(getInput(updated, 'method')).to.eql('DELETE');
         expect(getInput(updated, 'body')).not.to.exist;
+      }));
+
+
+      it('should keep input whose guard moves', inject(function(elementTemplates) {
+
+        // given
+        const bodyType = {
+          id: 'bodyType',
+          type: 'Dropdown',
+          value: 'none',
+          choices: [ { name: 'None', value: 'none' }, { name: 'JSON', value: 'json' } ],
+          binding: { type: 'zeebe:input', name: 'bodyType' }
+        };
+
+        const restV3WithBodyType = createTemplate(3, [ url, method, bodyType, body ]);
+
+        // the guard moves from the method to the body type, both set by the update
+        const restV4 = createTemplate(4, [
+          url,
+          { ...method, value: 'GET', choices: methodChoices.map(({ name }) => ({ name, value: name })) },
+          bodyType,
+          { ...body, condition: { property: 'method', oneOf: [ 'post', 'delete' ] } },
+          { ...body, condition: { property: 'bodyType', equals: 'json' } }
+        ], [
+          {
+            beforeVersion: 4,
+            hints: [
+              { from: method.binding, to: method.binding, values: { get: 'GET', post: 'POST', 'delete': 'DELETE' } },
+              { from: method.binding, to: bodyType.binding, values: { post: 'json', 'delete': 'json' } }
+            ]
+          }
+        ]);
+
+        elementTemplates.set([ restV3WithBodyType, restV4 ]);
+
+        const element = createElement(restV3WithBodyType, { method: 'post', body: '{ "id": 1 }' });
+
+        // when
+        const updated = elementTemplates.applyTemplate(element, restV4);
+
+        // then
+        expect(getInput(updated, 'method')).to.eql('POST');
+        expect(getInput(updated, 'bodyType')).to.eql('json');
+        expect(getInput(updated, 'body')).to.eql('{ "id": 1 }');
       }));
 
 
@@ -712,6 +795,119 @@ describe('provider/cloud-element-templates - update paths', function() {
         // then
         expect(getInput(updated, 'url')).to.eql('https://example.com');
         expect(updateSpy).not.to.have.been.called;
+      }));
+
+
+      it('should keep input guarded by value moved by migration', inject(function(elementTemplates) {
+
+        // given
+        const choices = [ 'none', 'bearer' ].map(value => ({ name: value, value }));
+
+        const legacy = {
+          ...createTemplate(1, [
+            { id: 'authType', type: 'Dropdown', value: 'none', choices, binding: { type: 'zeebe:input', name: 'authType' } },
+            { id: 'token', type: 'String', binding: { type: 'zeebe:input', name: 'authentication.token' }, condition: { property: 'authType', equals: 'bearer' } }
+          ]),
+          id: 'example.legacy'
+        };
+
+        const rest = createTemplate(1, [
+          { id: 'authenticationType', type: 'Dropdown', value: 'none', choices, binding: { type: 'zeebe:input', name: 'authentication.type' } },
+          { id: 'token', type: 'String', binding: { type: 'zeebe:input', name: 'authentication.token' }, condition: { property: 'authenticationType', equals: 'bearer' } }
+        ], [
+          {
+            templateId: 'example.legacy',
+            hints: [
+              { from: { type: 'zeebe:input', name: 'authType' }, to: { type: 'zeebe:input', name: 'authentication.type' } }
+            ]
+          }
+        ]);
+
+        elementTemplates.set([ legacy, rest ]);
+
+        const element = createElement(legacy, { authType: 'bearer', token: 'secret' });
+
+        // when
+        const migrated = elementTemplates.applyTemplate(element, rest);
+
+        // then
+        expect(getInput(migrated, 'authentication.type')).to.eql('bearer');
+        expect(getInput(migrated, 'authentication.token')).to.eql('secret');
+      }));
+
+
+      it('should keep input guarded by new property, met by its default', inject(function(elementTemplates) {
+
+        // given
+        const format = {
+          id: 'format',
+          type: 'Dropdown',
+          value: 'json',
+          choices: [ { name: 'JSON', value: 'json' }, { name: 'Document', value: 'document' } ],
+          binding: { type: 'zeebe:input', name: 'format' }
+        };
+
+        const resultExpression = {
+          id: 'resultExpression',
+          type: 'Text',
+          binding: { type: 'zeebe:taskHeader', key: 'resultExpression' }
+        };
+
+        const v1 = createTemplate(1, [ resultExpression ]);
+        const v2 = createTemplate(2, [
+          format,
+          { ...resultExpression, condition: { property: 'format', equals: 'json' } }
+        ]);
+
+        elementTemplates.set([ v1, v2 ]);
+
+        const element = createElement(v1, { resultExpression: '={ id: response.body.id }' });
+
+        // when
+        const updated = elementTemplates.applyTemplate(element, v2);
+
+        // then
+        expect(getInput(updated, 'format')).to.eql('json');
+        expect(getHeader(updated, 'resultExpression')).to.eql('={ id: response.body.id }');
+      }));
+
+
+      it('should keep input guarded by preset value', inject(function(elementTemplates) {
+
+        // given
+        const token = { id: 'token', type: 'String', binding: { type: 'zeebe:input', name: 'authentication.token' } };
+
+        const legacy = {
+          ...createTemplate(1, [ token ]),
+          id: 'example.legacy'
+        };
+
+        const rest = {
+          ...createTemplate(1, [
+            {
+              id: 'authenticationType',
+              type: 'Dropdown',
+              value: 'none',
+              choices: [ 'none', 'bearer' ].map(value => ({ name: value, value })),
+              binding: { type: 'zeebe:input', name: 'authentication.type' }
+            },
+            { ...token, condition: { property: 'authenticationType', equals: 'bearer' } }
+          ], [
+            { templateId: 'example.legacy' }
+          ]),
+          presets: [ { id: 'bearer', properties: { authenticationType: 'bearer' } } ]
+        };
+
+        elementTemplates.set([ legacy, rest ]);
+
+        const element = createElement(legacy, { token: 'secret' });
+
+        // when
+        const migrated = elementTemplates.applyTemplate(element, rest, { presetId: 'bearer' });
+
+        // then
+        expect(getInput(migrated, 'authentication.type')).to.eql('bearer');
+        expect(getInput(migrated, 'authentication.token')).to.eql('secret');
       }));
 
     });

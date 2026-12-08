@@ -62,8 +62,11 @@ import {
   createElement,
   getRoot
 } from '../../utils/ElementUtil';
-import { applyPreset, applyValues } from '../util/presetUtil';
-import { findOldProperty, keepsValue } from '../util/carryOverUtil';
+import { findOldProperty } from '../util/carryOverUtil';
+import { isConditionMet } from '../util/conditionUtil';
+import { applyPreset } from '../util/presetUtil';
+import { getExplicitPropertyValue } from '../util/propertyUtil';
+import { resolveTemplate } from '../util/resolveUtil';
 import { removeMessage, removeSignal } from '../util/rootElementUtil';
 import { isExpression, createExpression } from '../util/bpmnExpressionUtil';
 import { createListenerHeaders } from '../util/listenerHeadersUtil';
@@ -76,6 +79,11 @@ import { createListenerHeaders } from '../util/listenerHeadersUtil';
 /**
  * Applies an element template to an element. Sets `zeebe:modelerTemplate` and
  * `zeebe:modelerTemplateVersion`.
+ *
+ * The element keeps the properties the template governs, and those the change
+ * sets as BPMN requires, e.g. a `timeCycle` makes its event non-interrupting;
+ * it discards all others. Other behaviors must not add properties while a
+ * template is applied, but opt out via `hints`, cf. `UserTaskBehavior`.
  */
 export default class ChangeElementTemplateHandler {
   constructor(bpmnFactory, bpmnReplace, commandStack, modeling, moddleCopy, injector) {
@@ -104,6 +112,7 @@ export default class ChangeElementTemplateHandler {
   preExecute(context) {
     const {
       oldTemplate,
+      movedValues,
       removeProperties = false,
       options = {}
     } = context;
@@ -120,15 +129,23 @@ export default class ChangeElementTemplateHandler {
     // update element type
     element = context.element = this._updateElementType(element, oldTemplate, newTemplate);
 
+    // resolve after replacing the element: its type decides what applies,
+    // e.g. a correlation key on a message start event
+    if (newTemplate) {
+      newTemplate = context.newTemplate = resolveTemplate(
+        oldTemplate,
+        applyPreset(newTemplate, options.presetId),
+        {
+          getExplicitValue: property => getExplicitPropertyValue(element, property),
+          movedValues,
+          isActive: (property, properties, getValue) => isConditionMet(element, properties, property, getValue)
+        }
+      );
+    }
+
     if (!newTemplate && !removeProperties) {
       return;
     }
-
-    // resolve moved values and preset; the preset, as the user's choice, wins
-    newTemplate = context.newTemplate = applyPreset(
-      applyValues(newTemplate, options._movedValues),
-      options.presetId
-    );
 
     // update properties
     this._updateProperties(element, oldTemplate, newTemplate);
@@ -320,15 +337,13 @@ export default class ChangeElementTemplateHandler {
 
     // Add new or update old properties
     newProperties.forEach((newProperty) => {
-      const oldProperty = findOldProperty(oldTemplate, newProperty),
-            newBinding = newProperty.binding,
+      const newBinding = newProperty.binding,
             newBindingName = newBinding.name,
-            newPropertyValue = getDefaultValue(newProperty),
-            changedElement = businessObject;
+            newPropertyValue = getDefaultValue(newProperty);
 
       const properties = {};
 
-      if (shouldKeepValue(changedElement, oldProperty, newProperty)) {
+      if (newProperty._keptValue) {
         return;
       }
 
@@ -447,8 +462,7 @@ export default class ChangeElementTemplateHandler {
     let propertyName;
 
     newProperties.forEach((newProperty) => {
-      const oldProperty = findOldProperty(oldTemplate, newProperty),
-            inputOrOutput = findBusinessObject(businessObject, newProperty),
+      const inputOrOutput = findBusinessObject(businessObject, newProperty),
             newPropertyValue = getDefaultValue(newProperty),
             newBinding = newProperty.binding,
             newBindingType = newBinding.type;
@@ -464,7 +478,7 @@ export default class ChangeElementTemplateHandler {
         // b) not changed
         if (
           shouldUpdate(newPropertyValue, newProperty) ||
-          shouldKeepValue(inputOrOutput, oldProperty, newProperty)
+          newProperty._keptValue
         ) {
           if (is(inputOrOutput, 'zeebe:Input')) {
             remove(oldInputs, inputOrOutput);
@@ -474,7 +488,7 @@ export default class ChangeElementTemplateHandler {
         }
 
         // (2a) do updates (unless changed)
-        if (!shouldKeepValue(inputOrOutput, oldProperty, newProperty)) {
+        if (!newProperty._keptValue) {
 
           if (is(inputOrOutput, 'zeebe:Input')) {
             properties = {
@@ -600,15 +614,14 @@ export default class ChangeElementTemplateHandler {
       : [];
 
     newProperties.forEach((newProperty) => {
-      const oldProperty = findOldProperty(oldTemplate, newProperty),
-            oldHeader = findBusinessObject(businessObject, newProperty),
+      const oldHeader = findBusinessObject(businessObject, newProperty),
             newPropertyValue = getDefaultValue(newProperty),
             newBinding = newProperty.binding;
 
       // (2) update old headers
       if (oldHeader) {
 
-        if (!shouldKeepValue(oldHeader, oldProperty, newProperty)) {
+        if (!newProperty._keptValue) {
           const properties = {
             value: newPropertyValue
           };
@@ -711,19 +724,18 @@ export default class ChangeElementTemplateHandler {
       : [];
 
     newProperties.forEach((newProperty) => {
-      const oldProperty = findOldProperty(oldTemplate, newProperty),
-            oldZeebeProperty = findBusinessObject(businessObject, newProperty),
+      const oldZeebeProperty = findBusinessObject(businessObject, newProperty),
             newPropertyValue = getDefaultValue(newProperty),
             newBinding = newProperty.binding;
 
       // (2) update old zeebe:Property
       if (oldZeebeProperty) {
         if (shouldUpdate(newPropertyValue, newProperty)
-          || shouldKeepValue(oldZeebeProperty, oldProperty, newProperty)) {
+          || newProperty._keptValue) {
           remove(oldZeebeProperties, oldZeebeProperty);
         }
 
-        if (!shouldKeepValue(oldZeebeProperty, oldProperty, newProperty)) {
+        if (!newProperty._keptValue) {
           commandStack.execute('element.updateModdleProperties', {
             element,
             moddleElement: oldZeebeProperty,
@@ -834,15 +846,14 @@ export default class ChangeElementTemplateHandler {
     message = this._ensureMessage(element, newTemplate);
 
     newProperties.forEach((newProperty) => {
-      const oldProperty = findOldProperty(oldTemplate, newProperty),
-            newBinding = newProperty.binding,
+      const newBinding = newProperty.binding,
             newBindingName = newBinding.name,
             newPropertyValue = getDefaultValue(newProperty),
             changedElement = message;
 
       let properties = {};
 
-      if (shouldKeepValue(changedElement, oldProperty, newProperty)) {
+      if (newProperty._keptValue) {
         return;
       }
 
@@ -902,15 +913,14 @@ export default class ChangeElementTemplateHandler {
     signal = this._ensureSignal(element, newTemplate);
 
     newProperties.forEach((newProperty) => {
-      const oldProperty = findOldProperty(oldTemplate, newProperty),
-            newBinding = newProperty.binding,
+      const newBinding = newProperty.binding,
             newBindingName = newBinding.name,
             newPropertyValue = getDefaultValue(newProperty),
             changedElement = signal;
 
       let properties = {};
 
-      if (shouldKeepValue(changedElement, oldProperty, newProperty)) {
+      if (newProperty._keptValue) {
         return;
       }
 
@@ -986,13 +996,11 @@ export default class ChangeElementTemplateHandler {
 
     // Set new timer properties
     newProperties.forEach((newProperty) => {
-      const oldProperty = findOldProperty(oldTemplate, newProperty),
-            newBinding = newProperty.binding,
+      const newBinding = newProperty.binding,
             newBindingName = newBinding.name,
             newPropertyValue = getDefaultValue(newProperty);
 
-      // Check if we should keep the existing value
-      if (shouldKeepValue(timerEventDefinition, oldProperty, newProperty)) {
+      if (newProperty._keptValue) {
         return;
       }
 
@@ -1155,15 +1163,14 @@ export default class ChangeElementTemplateHandler {
 
     // Set new conditional properties
     newProperties.forEach((newProperty) => {
-      const oldProperty = findOldProperty(oldTemplate, newProperty),
-            newBinding = newProperty.binding,
+      const newBinding = newProperty.binding,
             newBindingType = newBinding.type,
             newBindingName = newBinding.name,
             newPropertyValue = getDefaultValue(newProperty);
 
       if (newBindingType === CONDITIONAL_EVENT_DEFINITION_PROPERTY) {
 
-        if (oldProperty && shouldKeepValue(conditionalEventDefinition, oldProperty, newProperty)) {
+        if (newProperty._keptValue) {
           return;
         }
 
@@ -1196,7 +1203,7 @@ export default class ChangeElementTemplateHandler {
         // Handle zeebe:conditionalFilter properties (variableEvents)
         let conditionalFilter = findExtension(conditionalEventDefinition, 'zeebe:ConditionalFilter');
 
-        if (oldProperty && shouldKeepValue(conditionalEventDefinition, oldProperty, newProperty)) {
+        if (newProperty._keptValue) {
           return;
         }
 
@@ -1293,13 +1300,11 @@ export default class ChangeElementTemplateHandler {
     const zeebeSubscription = this._getSubscription(element, message);
 
     const propertiesToSet = newProperties.reduce((properties, newProperty) => {
-      const oldProperty = findOldProperty(oldTemplate, newProperty),
-            newBinding = newProperty.binding,
+      const newBinding = newProperty.binding,
             newBindingName = newBinding.name,
-            newPropertyValue = getDefaultValue(newProperty),
-            changedElement = zeebeSubscription;
+            newPropertyValue = getDefaultValue(newProperty);
 
-      if (shouldKeepValue(changedElement, oldProperty, newProperty)) {
+      if (newProperty._keptValue) {
         return properties;
       }
 
@@ -1808,12 +1813,12 @@ export default class ChangeElementTemplateHandler {
       if (oldLinkedResource) {
         if (
           shouldUpdate(newPropertyValue, newLinkedResource)
-          || shouldKeepValue(oldLinkedResource, oldProperty, newLinkedResource)
+          || newLinkedResource._keptValue
         ) {
           remove(unusedLinkedResources, oldLinkedResource);
         }
 
-        if (!shouldKeepValue(oldLinkedResource, oldProperty, newLinkedResource)) {
+        if (!newLinkedResource._keptValue) {
           commandStack.execute('element.updateModdleProperties', {
             element,
             moddleElement: oldLinkedResource,
@@ -2015,15 +2020,14 @@ export default class ChangeElementTemplateHandler {
 
     // If there are new properties:
     newProperties.forEach((newProperty) => {
-      const oldProperty = findOldProperty(oldTemplate, newProperty),
-            newPropertyValue = getDefaultValue(newProperty),
+      const newPropertyValue = getDefaultValue(newProperty),
             newBinding = newProperty.binding,
             propertyName = getPropertyName(newBinding);
 
       // (2) Update old extension with new property values
       if (extensionElement) {
 
-        if (!shouldKeepValue(extensionElement, oldProperty, newProperty)) {
+        if (!newProperty._keptValue) {
           const properties = {
             [propertyName]: newPropertyValue
           };
@@ -2164,165 +2168,6 @@ function findBusinessObject(element, property) {
       return value.get('linkName') === binding.linkName;
     });
   }
-}
-
-/**
- * Check whether the existing property should be kept. This is the case if
- *  - an old template was set and the value was explicitly changed from the default
- *  - no template was set but the property was explicitly set manually
- *
- * @param {djs.model.Base|ModdleElement} element
- * @param {Object} oldProperty
- * @param {Object} newProperty
- *
- * @returns {boolean}
- */
-function shouldKeepValue(element, oldProperty, newProperty) {
-  const property = oldProperty && newProperty.type !== 'Dropdown' ? oldProperty : newProperty;
-
-  return hasExplicitValue(element, property) &&
-    keepsValue(getPropertyValue(element, property), oldProperty, newProperty);
-}
-
-function getPropertyValue(element, property) {
-  const holder = getPropertyHolder(element, property);
-
-  if (!holder) {
-    return;
-  }
-
-  const { businessObject, name } = holder;
-
-  return businessObject.get(name);
-}
-
-/**
- * Resolve the moddle element and attribute name that back a given property
- * binding, i.e. where its value is actually stored.
- *
- * @param {djs.model.Base|ModdleElement} element
- * @param {Object} property
- *
- * @returns {{ businessObject: ModdleElement, name: string }|undefined}
- */
-function getPropertyHolder(element, property) {
-  const businessObject = getBusinessObject(element);
-
-  if (!businessObject) {
-    return;
-  }
-
-  const binding = property.binding,
-        bindingName = binding.name,
-        bindingType = binding.type,
-        bindingProperty = binding.property;
-
-
-  if (bindingType === 'property') {
-    return { businessObject, name: bindingName };
-  }
-
-  if (TASK_DEFINITION_TYPES.includes(bindingType)) {
-    return { businessObject, name: getTaskDefinitionPropertyName(binding) };
-  }
-
-  if (bindingType === 'zeebe:input') {
-    return { businessObject, name: 'zeebe:source' };
-  }
-
-  if (bindingType === 'zeebe:output') {
-    return { businessObject, name: 'zeebe:target' };
-  }
-
-  if (bindingType === 'zeebe:taskHeader') {
-    return { businessObject, name: 'zeebe:value' };
-  }
-
-  if (bindingType === 'zeebe:property') {
-    return { businessObject, name: 'zeebe:value' };
-  }
-
-  if (bindingType === MESSAGE_PROPERTY_TYPE) {
-    return { businessObject, name: bindingName };
-  }
-
-  if (bindingType === MESSAGE_ZEEBE_SUBSCRIPTION_PROPERTY_TYPE) {
-    return { businessObject, name: bindingName };
-  }
-
-  if (bindingType === SIGNAL_PROPERTY_TYPE) {
-    return { businessObject, name: bindingName };
-  }
-
-  if ([
-    ZEEBE_LINKED_RESOURCE_PROPERTY,
-    ZEEBE_CALLED_DECISION,
-    ZEEBE_CALLED_ELEMENT,
-    ZEEBE_FORM_DEFINITION,
-    ZEEBE_SCRIPT_TASK,
-    ZEEBE_ASSIGNMENT_DEFINITION,
-    ZEEBE_PRIORITY_DEFINITION,
-    ZEEBE_JOB_PRIORITY_DEFINITION,
-    ZEEBE_AD_HOC,
-    ZEEBE_AGENT_DEFINITION,
-    ZEEBE_TASK_SCHEDULE
-  ].includes(bindingType)) {
-    return { businessObject, name: bindingProperty };
-  }
-
-  if (
-    bindingType === TIMER_EVENT_DEFINITION_PROPERTY_TYPE ||
-    bindingType === CONDITIONAL_EVENT_DEFINITION_PROPERTY
-  ) {
-
-    // the actual value is nested in an Expression
-    const expression = businessObject.get(bindingName);
-
-    return expression && { businessObject: expression, name: 'body' };
-  }
-
-  if (bindingType === CONDITIONAL_EVENT_DEFINITION_ZEEBE_CONDITIONAL_FILTER_PROPERTY) {
-    const conditionalFilter = findExtension(businessObject, 'zeebe:ConditionalFilter');
-
-    return conditionalFilter && { businessObject: conditionalFilter, name: bindingName };
-  }
-}
-
-/**
- * Check whether a property's current value was explicitly set, as opposed
- * to a moddle schema default returned by get() for an attribute that was
- * never written (e.g. absent from the BPMN XML).
- *
- * @param {djs.model.Base|ModdleElement} element
- * @param {Object} property
- *
- * @returns {boolean}
- */
-function hasExplicitValue(element, property) {
-  const holder = getPropertyHolder(element, property);
-
-  if (!holder) {
-    return false;
-  }
-
-  const { businessObject, name } = holder;
-
-  // own properties are keyed by their local name, not the namespaced
-  // binding name (e.g. "value" rather than "zeebe:value")
-  const descriptor = businessObject.$descriptor
-    && businessObject.$descriptor.propertiesByName[name];
-
-  // properties not declared in the moddle schema (e.g. custom `property`
-  // bindings) are stored in `$attrs` rather than as an own property
-  if (!descriptor) {
-    return hasOwnProperty(businessObject.$attrs, name);
-  }
-
-  return hasOwnProperty(businessObject, descriptor.name);
-}
-
-function hasOwnProperty(obj, key) {
-  return obj && Object.prototype.hasOwnProperty.call(obj, key);
 }
 
 function remove(array, item) {

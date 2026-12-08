@@ -93,6 +93,178 @@ export function getPropertyValue(element, property) {
   return rawValue;
 }
 
+/**
+ * Get the value explicitly set on an element for a property; undefined if not
+ * set, so that defaults of the model do not count as values.
+ *
+ * @param {Element} element
+ * @param {Object} property
+ *
+ * @return {any}
+ */
+export function getExplicitPropertyValue(element, property) {
+  const attribute = getValueAttribute(element, property);
+
+  return attribute && hasExplicitValue(attribute.moddleElement, attribute.name)
+    ? getRawPropertyValue(element, property)
+    : undefined;
+}
+
+const ATTRIBUTE_EXTENSIONS = {
+  [ ZEEBE_CALLED_ELEMENT ]: 'zeebe:CalledElement',
+  [ ZEEBE_USER_TASK ]: 'zeebe:userTask',
+  [ ZEEBE_CALLED_DECISION ]: 'zeebe:CalledDecision',
+  [ ZEEBE_FORM_DEFINITION ]: 'zeebe:FormDefinition',
+  [ ZEEBE_SCRIPT_TASK ]: 'zeebe:Script',
+  [ ZEEBE_ASSIGNMENT_DEFINITION ]: 'zeebe:AssignmentDefinition',
+  [ ZEEBE_TASK_SCHEDULE ]: 'zeebe:TaskSchedule',
+  [ ZEEBE_PRIORITY_DEFINITION ]: 'zeebe:PriorityDefinition',
+  [ ZEEBE_JOB_PRIORITY_DEFINITION ]: 'zeebe:JobPriorityDefinition',
+  [ ZEEBE_AD_HOC ]: 'zeebe:AdHoc',
+  [ ZEEBE_AGENT_DEFINITION ]: 'zeebe:AgentDefinition'
+};
+
+/**
+ * Get the attribute that stores the value of a property; null if its model
+ * element does not exist.
+ *
+ * @return {{ moddleElement: ModdleElement, name: string } | null}
+ */
+function getValueAttribute(element, property) {
+  const businessObject = getBusinessObject(element);
+
+  const {
+    name,
+    property: bindingProperty,
+    type,
+    linkName
+  } = property.binding;
+
+  if (type === 'property') {
+    if (!isExpression(element, name)) {
+      return { moddleElement: businessObject, name };
+    }
+
+    const expression = businessObject.get(name);
+
+    return expression ? { moddleElement: expression, name: 'body' } : null;
+  }
+
+  if (ATTRIBUTE_EXTENSIONS[ type ]) {
+    const extension = findExtension(businessObject, ATTRIBUTE_EXTENSIONS[ type ]);
+
+    return extension ? { moddleElement: extension, name: bindingProperty } : null;
+  }
+
+  if (type === ZEEBE_LINKED_RESOURCE_PROPERTY) {
+    const linkedResources = findExtension(businessObject, 'zeebe:LinkedResources');
+
+    const linkedResource = linkedResources && linkedResources.get('values').find(value => value.get('linkName') === linkName);
+
+    return linkedResource ? { moddleElement: linkedResource, name: bindingProperty } : null;
+  }
+
+  if (TASK_DEFINITION_TYPES.includes(type)) {
+    const taskDefinition = findExtension(businessObject, 'zeebe:TaskDefinition');
+
+    return taskDefinition ? {
+      moddleElement: taskDefinition,
+      name: type === ZEEBE_TASK_DEFINITION_TYPE_TYPE ? 'type' : bindingProperty
+    } : null;
+  }
+
+  if (type === MESSAGE_PROPERTY_TYPE) {
+    const message = findMessage(businessObject);
+
+    return message ? { moddleElement: message, name } : null;
+  }
+
+  if (type === MESSAGE_ZEEBE_SUBSCRIPTION_PROPERTY_TYPE) {
+    const message = findMessage(businessObject);
+
+    const subscription = message && findExtension(message, 'zeebe:Subscription');
+
+    return subscription ? { moddleElement: subscription, name } : null;
+  }
+
+  if (type === SIGNAL_PROPERTY_TYPE) {
+    const signal = findSignal(businessObject);
+
+    return signal ? { moddleElement: signal, name } : null;
+  }
+
+  // the value is the body of an expression
+  if (type === TIMER_EVENT_DEFINITION_PROPERTY_TYPE || type === CONDITIONAL_EVENT_DEFINITION_PROPERTY) {
+    const eventDefinition = type === TIMER_EVENT_DEFINITION_PROPERTY_TYPE
+      ? findTimerEventDefinition(businessObject)
+      : findConditionalEventDefinition(businessObject);
+
+    const expression = eventDefinition && eventDefinition.get(name);
+
+    return expression ? { moddleElement: expression, name: 'body' } : null;
+  }
+
+  if (type === CONDITIONAL_EVENT_DEFINITION_ZEEBE_CONDITIONAL_FILTER_PROPERTY) {
+    const eventDefinition = findConditionalEventDefinition(businessObject);
+
+    const conditionalFilter = eventDefinition && eventDefinition.get('extensionElements') &&
+      findExtension(eventDefinition.get('extensionElements'), 'zeebe:ConditionalFilter');
+
+    return conditionalFilter ? { moddleElement: conditionalFilter, name } : null;
+  }
+
+  if (IO_BINDING_TYPES.includes(type)) {
+    const ioMapping = findExtension(businessObject, 'zeebe:IoMapping');
+
+    const parameter = ioMapping && (type === ZEBBE_INPUT_TYPE
+      ? findInputParameter(ioMapping, property.binding)
+      : findOutputParameter(ioMapping, property.binding));
+
+    return parameter ? { moddleElement: parameter, name: type === ZEBBE_INPUT_TYPE ? 'source' : 'target' } : null;
+  }
+
+  if (type === ZEEBE_TASK_HEADER_TYPE) {
+    const taskHeaders = findExtension(businessObject, 'zeebe:TaskHeaders');
+
+    const header = taskHeaders && findTaskHeader(taskHeaders, property.binding);
+
+    return header ? { moddleElement: header, name: 'value' } : null;
+  }
+
+  if (type === ZEEBE_PROPERTY_TYPE) {
+    const zeebeProperties = findExtension(businessObject, 'zeebe:Properties');
+
+    const zeebeProperty = zeebeProperties && findZeebeProperty(zeebeProperties, property.binding);
+
+    return zeebeProperty ? { moddleElement: zeebeProperty, name: 'value' } : null;
+  }
+
+  if (type === ZEEBE_EXECUTION_LISTENER || type === ZEEBE_TASK_LISTENER) {
+    const listeners = findExtension(businessObject, type === ZEEBE_EXECUTION_LISTENER ? 'zeebe:ExecutionListeners' : 'zeebe:TaskListeners');
+
+    const listener = listeners && listeners.get('listeners').find(listener => listener.get('eventType') === property.binding.eventType);
+
+    return listener ? { moddleElement: listener, name: 'type' } : null;
+  }
+
+  return null;
+}
+
+/**
+ * Whether an attribute is set, as opposed to the default of the model that
+ * `get` returns for an attribute never written, or written as `undefined`.
+ */
+function hasExplicitValue(moddleElement, name) {
+  const descriptor = moddleElement.$descriptor && moddleElement.$descriptor.propertiesByName[ name ];
+
+  // attributes not declared in the model are stored in `$attrs`
+  const holder = descriptor ? moddleElement : moddleElement.$attrs;
+
+  const key = descriptor ? descriptor.name : name;
+
+  return Object.prototype.hasOwnProperty.call(holder, key) && holder[ key ] !== undefined;
+}
+
 export function getRawPropertyValue(element, property) {
   let businessObject = getBusinessObject(element);
 
@@ -273,7 +445,8 @@ export function getRawPropertyValue(element, property) {
       return defaultValue;
     }
 
-    const conditionalFilter = findExtension(conditionalEventDefinition.get('extensionElements'), 'zeebe:ConditionalFilter');
+    const conditionalFilter = conditionalEventDefinition.get('extensionElements') &&
+      findExtension(conditionalEventDefinition.get('extensionElements'), 'zeebe:ConditionalFilter');
     return conditionalFilter ? conditionalFilter.get(name) : defaultValue;
   }
 
