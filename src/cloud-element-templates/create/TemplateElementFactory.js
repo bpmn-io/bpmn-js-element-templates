@@ -2,8 +2,6 @@ import {
   getBusinessObject
 } from 'bpmn-js/lib/util/ModelUtil';
 
-import { find } from 'min-dash';
-
 import PropertyBindingProvider from './PropertyBindingProvider';
 import TaskDefinitionBindingProvider from './TaskDefinitionBindingProvider';
 import InputBindingProvider from './InputBindingProvider';
@@ -68,6 +66,7 @@ import {
 import { isConditionMet } from '../util/conditionUtil';
 import { isSubprocess } from '../../utils/ElementUtil';
 import { applyPreset } from '../util/presetUtil';
+import { resolveTemplate } from '../util/resolveUtil';
 
 /**
  * @typedef {import('../ElementTemplates').ElementTemplateOptions} ElementTemplateOptions
@@ -122,10 +121,6 @@ export default class TemplateElementFactory {
 
     template = applyPreset(template, options.presetId);
 
-    const {
-      properties
-    } = template;
-
     // (1) base shape
     const element = this._createShape(template);
 
@@ -137,8 +132,13 @@ export default class TemplateElementFactory {
       this._setModelerTemplateIcon(element, template);
     }
 
-    // (4) apply properties
-    this._applyProperties(element, properties);
+    // (4) apply properties that apply, as resolved on defaults
+    const { properties } = resolveTemplate(undefined, template, {
+      getExplicitValue: () => undefined,
+      isActive: (property, properties, getValue) => isConditionMet(element, properties, property, getValue)
+    });
+
+    properties.forEach(property => this._bindProperty(property, element));
 
     return element;
   }
@@ -213,50 +213,6 @@ export default class TemplateElementFactory {
   }
 
   /**
-   * Apply properties to a given element.
-   *
-   * @param {djs.model.Base} element
-   * @param {Array<Object>} properties
-   */
-  _applyProperties(element, properties) {
-    const processedProperties = [];
-
-    properties.forEach(
-      property => this._applyProperty(element, property, properties, processedProperties)
-    );
-  }
-
-  /**
-   * Apply a property and its parent properties to an element based on conditions.
-   *
-   * @param {djs.model.Base} element
-   * @param {Object} property
-   * @param {Array<Object>} properties
-   * @param {Array<Object>} processedProperties
-   */
-  _applyProperty(element, property, properties, processedProperties) {
-
-    // skip if already processed
-    if (processedProperties.includes(property)) {
-      return;
-    }
-
-    // apply dependant property first if not already applied
-    const dependentProperties = findDependentProperties(property, properties);
-
-    dependentProperties.forEach(
-      property => this._applyProperty(element, property, properties, processedProperties)
-    );
-
-    // check condition and apply property if condition is met
-    if (isConditionMet(element, properties, property)) {
-      this._bindProperty(property, element);
-    }
-
-    processedProperties.push(property);
-  }
-
-  /**
    * Bind property to element.
    * @param {Object} property
    * @param {djs.Model.Base} element
@@ -290,29 +246,4 @@ function hasIcon(template) {
   } = template;
 
   return !!(icon && icon.contents);
-}
-
-function findDependentProperties(property, properties) {
-
-  const {
-    condition
-  } = property;
-
-  if (!condition) {
-    return [];
-  }
-
-  const dependentProperty = findPropertyById(properties, condition.property);
-
-  if (dependentProperty) {
-    return [ dependentProperty ];
-  }
-
-  return [];
-}
-
-function findPropertyById(properties, id) {
-  return find(properties, function(property) {
-    return property.id === id;
-  });
 }
