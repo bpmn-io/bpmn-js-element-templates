@@ -4362,6 +4362,253 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     });
 
+
+
+    describe('conditions', function() {
+
+      describe('bpmn:Message#property', function() {
+
+        beforeEach(bootstrap(require('../fixtures/condition-message.bpmn').default));
+
+        const template = require('../fixtures/condition-message.json')[0];
+
+
+        it('should add conditional entries', inject(async function() {
+
+          // when
+          const element = changeTemplate('Event_3', template);
+
+          // then
+          const message = findMessage(getBusinessObject(element));
+
+          expect(message).to.have.property('name', 'one');
+        }));
+
+
+        it('should set zeebe:modelerTemplate on created message', inject(function() {
+
+          // when
+          const element = changeTemplate('Event_3', template);
+
+          // then
+          const message = findMessage(getBusinessObject(element));
+
+          expect(message.get('zeebe:modelerTemplate')).to.eql(template.id);
+        }));
+
+      });
+
+
+      describe('bpmn:Message#zeebe:subscription#property', function() {
+
+        beforeEach(bootstrap(require('../fixtures/condition-message.bpmn').default));
+
+        const template = require('../fixtures/condition-message.json')[1];
+
+
+        it('should add conditional entries', inject(async function() {
+
+          // when
+          const element = changeTemplate('SubscriptionEvent_3', template);
+
+          // then
+          const message = findMessage(getBusinessObject(element));
+          const subscription = findZeebeSubscription(message);
+
+          expect(subscription).to.have.property('correlationKey', 'one');
+        }));
+
+
+        it('should set zeebe:modelerTemplate on created message', inject(function() {
+
+          // when
+          const element = changeTemplate('SubscriptionEvent_3', template);
+
+          // then
+          const message = findMessage(getBusinessObject(element));
+
+          expect(message.get('zeebe:modelerTemplate')).to.eql(template.id);
+        }));
+
+      });
+
+
+      describe('bpmn:Signal#property', function() {
+
+        beforeEach(bootstrap(require('../fixtures/condition-signal.bpmn').default));
+
+        const template = require('../fixtures/condition-signal.json')[0];
+
+
+        it('should add conditional entries', inject(async function() {
+
+          // when
+          const element = changeTemplate('SignalEvent_3', template);
+
+          // then
+          const signal = findSignal(getBusinessObject(element));
+
+          expect(signal).to.have.property('name', 'one');
+        }));
+
+
+        it('should set zeebe:modelerTemplate on created signal', inject(function() {
+
+          // when
+          const element = changeTemplate('SignalEvent_3', template);
+
+          // then
+          const signal = findSignal(getBusinessObject(element));
+
+          expect(signal.get('zeebe:modelerTemplate')).to.eql(template.id);
+        }));
+
+      });
+
+
+      describe('chained conditional properties', function() {
+
+        beforeEach(bootstrap(require('../fixtures/condition.bpmn').default));
+
+        const chainedConditionsSimpleTemplate = require('../fixtures/condition-chained.json');
+        const chainedConditionsComplexTemplate = require('../behavior/ConditionalBehavior.condition-chained.json');
+        const chainedConditionsSharedBindingTemplate = require('../behavior/ConditionalBehavior.condition-chained-shared-binding.json');
+
+
+        describe('simple', function() {
+
+          it('should set when applying template', inject(
+            function(modeling) {
+
+              // when
+              const element = changeTemplate('Task_1', chainedConditionsSimpleTemplate);
+
+              // then
+              const businessObject = getBusinessObject(element);
+
+              expect(businessObject.get('prop1')).to.exist;
+              expect(businessObject.get('prop1')).to.eql('foo');
+
+              expect(businessObject.get('prop2')).to.exist;
+              expect(businessObject.get('prop2')).to.eql('prop2:foo');
+
+              expect(businessObject.get('prop3')).to.exist;
+              expect(businessObject.get('prop3')).to.eql('prop3:foo');
+            }
+          ));
+
+        });
+
+
+        describe('complex', function() {
+
+          it('should set when applying template', inject(
+            function() {
+
+              // when
+              const element = changeTemplate(
+                'Task_1', chainedConditionsComplexTemplate
+              );
+
+              // then
+              const businessObject = getBusinessObject(element);
+
+              expect(businessObject.get('prop1')).to.exist;
+              expect(businessObject.get('prop1')).to.eql('prop1:foo');
+
+              expect(businessObject.get('prop2')).to.exist;
+              expect(businessObject.get('prop2')).to.eql('prop2:foo');
+
+              expect(businessObject.get('prop3')).to.exist;
+              expect(businessObject.get('prop3')).to.eql('prop3:foo');
+
+              expect(businessObject.get('prop4')).to.exist;
+              expect(businessObject.get('prop4')).to.eql('prop4:foo');
+
+              expect(businessObject.get('prop5')).to.exist;
+              expect(businessObject.get('prop5')).to.eql('prop5:foo');
+            }
+          ));
+
+        });
+
+
+        describe('shared-binding', function() {
+
+          it('should set when applying template', inject(
+            function() {
+
+              // when
+              const element = changeTemplate(
+                'Task_1', chainedConditionsSharedBindingTemplate
+              );
+
+              // then
+              const businessObject = getBusinessObject(element);
+
+              expect(businessObject.get('prop1')).to.exist;
+              expect(businessObject.get('prop1')).to.eql('prop1:foo');
+
+              expect(businessObject.get('prop3')).to.exist;
+              expect(businessObject.get('prop3')).to.eql('prop3_a:foo');
+
+              // TODO(nikku): the following scenario is not the expected output
+              // and currently broken:
+              //
+              //   [ prop4 -> prop4:bar | depends on prop3_b ] -
+              //   It is only valid when prop3_b is active with a particular
+              //   value, but due to the fact that another property [prop3_a]
+              //   uses the same technical binding it activates regardless
+              expect(businessObject.get('prop4')).to.to.exist;
+              expect(businessObject.get('prop4')).to.eql('prop4:bar');
+            }
+          ));
+
+        });
+
+      });
+
+
+      describe('user input', function() {
+
+        beforeEach(bootstrap(require('../fixtures/condition.bpmn').default));
+
+        const dependentDropdownsTemplate = require('../behavior/ConditionalBehavior.dependent-dropdowns.json');
+
+
+        describe('should preserve valid <dropdown> values', function() {
+
+          it('when applying template', inject(
+            function(elementRegistry, modeling) {
+
+              // given
+              const element = elementRegistry.get('ServiceTask_1');
+              const businessObject = getBusinessObject(element);
+
+              modeling.updateModdleProperties(element, businessObject, {
+                root: 'Root B',
+                sub: '/B/2'
+              });
+
+              // assume
+              expect(businessObject.get('root')).to.eql('Root B');
+              expect(businessObject.get('sub')).to.eql('/B/2');
+
+              // when
+              const updatedElement = changeTemplate(element, dependentDropdownsTemplate);
+              const updatedBusinessObject = getBusinessObject(updatedElement);
+
+              // then
+              expect(updatedBusinessObject.get('root')).to.eql('Root B');
+              expect(updatedBusinessObject.get('sub')).to.eql('/B/2');
+            }
+          ));
+
+        });
+
+      });
+
+    });
   });
 
 
@@ -8132,6 +8379,117 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     });
 
+
+
+    describe('conditions', function() {
+
+      beforeEach(bootstrap(require('../fixtures/condition.bpmn').default));
+
+      const updateTemplates = require('../fixtures/condition-update.json');
+      const dependentDropdownsTemplate = require('../behavior/ConditionalBehavior.dependent-dropdowns.json');
+
+
+      it('should keep property value when condition property is still active', inject(function(modeling) {
+
+        // given
+        const element = changeTemplate('Task_1', updateTemplates[0]);
+
+        modeling.updateProperties(element, {
+          name: 'foo'
+        });
+
+        const businessObject = getBusinessObject(element);
+
+        // assume
+        expect(businessObject.get('customProperty')).to.exist;
+        expect(businessObject.get('customProperty')).to.eql('defaultValue');
+
+
+        // when
+        modeling.updateProperties(element, {
+          customProperty: 'customValue'
+        });
+
+        // assume
+        expect(businessObject.get('customProperty')).to.eql('customValue');
+
+        // when
+        changeTemplate(element, updateTemplates[1], updateTemplates[0]);
+
+        // then
+        expect(businessObject.get('customProperty')).to.eql('customValue');
+
+      }));
+
+
+      describe('should preserve valid <dropdown> values', function() {
+
+        it('when upgrading template', inject(
+          function(modeling) {
+
+            // given
+            const newTemplate = {
+              ...dependentDropdownsTemplate,
+              version: 2
+            };
+
+            const element = changeTemplate('ServiceTask_1', dependentDropdownsTemplate);
+            const businessObject = getBusinessObject(element);
+
+            modeling.updateModdleProperties(element, businessObject, {
+              root: 'Root B',
+              sub: '/B/2'
+            });
+
+            // assume
+            expect(businessObject.get('root')).to.eql('Root B');
+            expect(businessObject.get('sub')).to.eql('/B/2');
+
+            // when
+            const updatedElement = changeTemplate(element, newTemplate, dependentDropdownsTemplate);
+            const updatedBusinessObject = getBusinessObject(updatedElement);
+
+            // then
+            expect(updatedBusinessObject.get('root')).to.eql('Root B');
+            expect(updatedBusinessObject.get('sub')).to.eql('/B/2');
+          }
+        ));
+
+
+        it('when changing template', inject(
+          function(modeling) {
+
+            // given
+            const newTemplate = {
+              ...dependentDropdownsTemplate,
+              id: dependentDropdownsTemplate.id + '::v2'
+            };
+
+            const element = changeTemplate('ServiceTask_1', dependentDropdownsTemplate);
+            const businessObject = getBusinessObject(element);
+
+            modeling.updateModdleProperties(element, businessObject, {
+              root: 'Root B',
+              sub: '/B/2'
+            });
+
+            // assume
+            expect(businessObject.get('root')).to.eql('Root B');
+            expect(businessObject.get('sub')).to.eql('/B/2');
+
+            // when
+            const updatedElement = changeTemplate(element, newTemplate, dependentDropdownsTemplate);
+            const updatedBusinessObject = getBusinessObject(updatedElement);
+
+            // then
+            expect(updatedBusinessObject.get('root')).to.eql('Root B');
+            expect(updatedBusinessObject.get('sub')).to.eql('/B/2');
+          }
+        ));
+
+      });
+
+    });
   });
 
 

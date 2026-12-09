@@ -53,10 +53,13 @@ import { getBusinessObject } from 'bpmn-js/lib/util/ModelUtil';
 
 import { BpmnPropertiesPanelModule as BpmnPropertiesPanel } from 'bpmn-js-properties-panel';
 import elementTemplatesModule from 'src/cloud-element-templates';
+import ZeebeBehaviorsModule from 'camunda-bpmn-js-behaviors/lib/camunda-cloud';
 import { getPropertyEntryId } from 'src/cloud-element-templates/util/customPropertyEntryIds';
 import { isConfigurationChooserEdited } from 'src/cloud-element-templates/properties-panel/properties/custom-properties/ConfigurationProperty';
 
 import diagramXML from './CustomProperties.bpmn';
+import messageCorrelationDiagramXML from '../fixtures/message-correlation-key.bpmn';
+import messageCorrelationTemplate from '../fixtures/message-correlation-key.json';
 import templates from './CustomProperties.json';
 
 import descriptionDiagramXML from './CustomProperties.description.bpmn';
@@ -3863,6 +3866,50 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
       expect(subscription).to.have.property('correlationKey', '');
     }));
 
+
+
+    describe('correlation key', function() {
+
+      beforeEach(bootstrapPropertiesPanel(messageCorrelationDiagramXML, {
+        container,
+        elementTemplates: [ messageCorrelationTemplate ],
+        moddleExtensions: {
+          zeebe: zeebeModdlePackage
+        },
+        modules: [
+          coreModule,
+          elementTemplatesModule,
+          modelingModule,
+          BpmnPropertiesPanel,
+          ZeebeBehaviorsModule
+        ]
+      }));
+
+
+      it('should show correlation key - MessageStartSubprocess', inject(async function(elementRegistry, elementTemplates, selection) {
+
+        // when
+        const element = elementTemplates.applyTemplate(elementRegistry.get('MessageStartSubprocess'), messageCorrelationTemplate);
+        await act(() => selection.select(element));
+
+        // then
+        const correlationKeyEntry = domQuery('[data-entry-id="custom-entry-message-correlation-key-rendering-1"]', container);
+        expect(correlationKeyEntry).to.exist;
+      }));
+
+
+      it('should NOT show correlation key', inject(async function(elementRegistry, elementTemplates, selection) {
+
+        // when
+        const element = elementTemplates.applyTemplate(elementRegistry.get('MessageStart'), messageCorrelationTemplate);
+        await act(() => selection.select(element));
+
+        // then
+        const correlationKeyEntry = domQuery('[data-entry-id="custom-entry-message-correlation-key-rendering-1"]', container);
+        expect(correlationKeyEntry).not.to.exist;
+      }));
+
+    });
   });
 
 

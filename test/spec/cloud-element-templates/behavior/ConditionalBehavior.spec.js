@@ -1,8 +1,6 @@
 import TestContainer from 'mocha-test-container-support';
 import { expect } from 'chai';
 
-import { act } from '@testing-library/preact';
-
 import {
   bootstrapModeler,
   bootstrapPropertiesPanel,
@@ -23,7 +21,6 @@ import messageCorrelationDiagramXML from '../fixtures/message-correlation-key.bp
 import signalDiagramXML from '../fixtures/condition-signal.bpmn';
 
 import template from '../fixtures/condition.json';
-import updateTemplates from '../fixtures/condition-update.json';
 import chainedConditionsSimpleTemplate from '../fixtures/condition-chained.json';
 import chainedConditionsComplexTemplate from './ConditionalBehavior.condition-chained.json';
 import chainedConditionsSharedBindingTemplate from './ConditionalBehavior.condition-chained-shared-binding.json';
@@ -44,7 +41,6 @@ import { findExtension, findMessage, findSignal, findZeebeSubscription } from 's
 import ConditionalBehavior from 'src/cloud-element-templates/behavior/ConditionalBehavior';
 import { getBpmnJS } from 'bpmn-js/test/helper';
 import { isString } from 'min-dash';
-import { query as domQuery } from 'min-dom';
 
 
 describe('provider/cloud-element-templates - ConditionalBehavior', function() {
@@ -767,18 +763,6 @@ describe('provider/cloud-element-templates - ConditionalBehavior', function() {
     }));
 
 
-    it('should add conditional entries', inject(async function() {
-
-      // when
-      const element = changeTemplate('Event_3', template);
-
-      // then
-      const message = findMessage(getBusinessObject(element));
-
-      expect(message).to.have.property('name', 'one');
-    }));
-
-
     it('should remove conditional entries', inject(
       async function(elementRegistry, modeling) {
 
@@ -867,18 +851,6 @@ describe('provider/cloud-element-templates - ConditionalBehavior', function() {
       // then
       expect(message).not.to.have.property('name');
     }));
-
-
-    it('should set zeebe:modelerTemplate on created message', inject(function() {
-
-      // when
-      const element = changeTemplate('Event_3', template);
-
-      // then
-      const message = findMessage(getBusinessObject(element));
-
-      expect(message.get('zeebe:modelerTemplate')).to.eql(template.id);
-    }));
   });
 
 
@@ -927,30 +899,6 @@ describe('provider/cloud-element-templates - ConditionalBehavior', function() {
 
       beforeEach(inject(function(elementTemplates) {
         elementTemplates.set([ messageCorrelationTemplate, messageCorrelationTemplateWithDependant ]);
-      }));
-
-
-      it('should show correlation key - MessageStartSubprocess', inject(async function(selection) {
-
-        // when
-        const element = changeTemplate('MessageStartSubprocess', messageCorrelationTemplate);
-        await act(() => selection.select(element));
-
-        // then
-        const correlationKeyEntry = domQuery('[data-entry-id="custom-entry-message-correlation-key-rendering-1"]', container);
-        expect(correlationKeyEntry).to.exist;
-      }));
-
-
-      it('should NOT show correlation key', inject(async function(selection) {
-
-        // when
-        const element = changeTemplate('MessageStart', messageCorrelationTemplate);
-        await act(() => selection.select(element));
-
-        // then
-        const correlationKeyEntry = domQuery('[data-entry-id="custom-entry-message-correlation-key-rendering-1"]', container);
-        expect(correlationKeyEntry).not.to.exist;
       }));
 
 
@@ -1043,19 +991,6 @@ describe('provider/cloud-element-templates - ConditionalBehavior', function() {
         expect(subscription).to.have.property('correlationKey', 'correlationKey');
       }));
     });
-
-
-    it('should add conditional entries', inject(async function() {
-
-      // when
-      const element = changeTemplate('SubscriptionEvent_3', template);
-
-      // then
-      const message = findMessage(getBusinessObject(element));
-      const subscription = findZeebeSubscription(message);
-
-      expect(subscription).to.have.property('correlationKey', 'one');
-    }));
 
 
     it('should remove conditional entries', inject(
@@ -1154,19 +1089,6 @@ describe('provider/cloud-element-templates - ConditionalBehavior', function() {
       subscription = findZeebeSubscription(findMessage(businessObject));
       expect(subscription).to.not.exist;
     }));
-
-
-    it('should set zeebe:modelerTemplate on created message', inject(function() {
-
-      // when
-      const element = changeTemplate('SubscriptionEvent_3', template);
-
-      // then
-      const message = findMessage(getBusinessObject(element));
-
-      expect(message.get('zeebe:modelerTemplate')).to.eql(template.id);
-    }));
-
   });
 
 
@@ -1394,18 +1316,6 @@ describe('provider/cloud-element-templates - ConditionalBehavior', function() {
     }));
 
 
-    it('should add conditional entries', inject(async function() {
-
-      // when
-      const element = changeTemplate('SignalEvent_3', template);
-
-      // then
-      const signal = findSignal(getBusinessObject(element));
-
-      expect(signal).to.have.property('name', 'one');
-    }));
-
-
     it('should remove conditional entries', inject(
       async function(elementRegistry, modeling) {
 
@@ -1496,18 +1406,6 @@ describe('provider/cloud-element-templates - ConditionalBehavior', function() {
     }));
 
 
-    it('should set zeebe:modelerTemplate on created signal', inject(function() {
-
-      // when
-      const element = changeTemplate('SignalEvent_3', template);
-
-      // then
-      const signal = findSignal(getBusinessObject(element));
-
-      expect(signal.get('zeebe:modelerTemplate')).to.eql(template.id);
-    }));
-
-
     it('should remove bpmn:Signal if none bpmn:Signal bindings are left', inject(
       async function(elementRegistry, modeling, bpmnjs) {
 
@@ -1569,67 +1467,9 @@ describe('provider/cloud-element-templates - ConditionalBehavior', function() {
   });
 
 
-  describe('update template', function() {
-
-    it('should keep property value when condition property is still active', inject(function(modeling) {
-
-      // given
-      const element = changeTemplate('Task_1', updateTemplates[0]);
-
-      modeling.updateProperties(element, {
-        name: 'foo'
-      });
-
-      const businessObject = getBusinessObject(element);
-
-      // assume
-      expect(businessObject.get('customProperty')).to.exist;
-      expect(businessObject.get('customProperty')).to.eql('defaultValue');
-
-
-      // when
-      modeling.updateProperties(element, {
-        customProperty: 'customValue'
-      });
-
-      // assume
-      expect(businessObject.get('customProperty')).to.eql('customValue');
-
-      // when
-      changeTemplate(element, updateTemplates[1], updateTemplates[0]);
-
-      // then
-      expect(businessObject.get('customProperty')).to.eql('customValue');
-
-    }));
-
-  });
-
-
   describe('chained conditional properties', function() {
 
     describe('simple', function() {
-
-      it('should set when applying template', inject(
-        function(modeling) {
-
-          // when
-          const element = changeTemplate('Task_1', chainedConditionsSimpleTemplate);
-
-          // then
-          const businessObject = getBusinessObject(element);
-
-          expect(businessObject.get('prop1')).to.exist;
-          expect(businessObject.get('prop1')).to.eql('foo');
-
-          expect(businessObject.get('prop2')).to.exist;
-          expect(businessObject.get('prop2')).to.eql('prop2:foo');
-
-          expect(businessObject.get('prop3')).to.exist;
-          expect(businessObject.get('prop3')).to.eql('prop3:foo');
-        }
-      ));
-
 
       it('should set when updating property', inject(
         function(modeling) {
@@ -1687,35 +1527,6 @@ describe('provider/cloud-element-templates - ConditionalBehavior', function() {
 
 
     describe('complex', function() {
-
-      it('should set when applying template', inject(
-        function() {
-
-          // when
-          const element = changeTemplate(
-            'Task_1', chainedConditionsComplexTemplate
-          );
-
-          // then
-          const businessObject = getBusinessObject(element);
-
-          expect(businessObject.get('prop1')).to.exist;
-          expect(businessObject.get('prop1')).to.eql('prop1:foo');
-
-          expect(businessObject.get('prop2')).to.exist;
-          expect(businessObject.get('prop2')).to.eql('prop2:foo');
-
-          expect(businessObject.get('prop3')).to.exist;
-          expect(businessObject.get('prop3')).to.eql('prop3:foo');
-
-          expect(businessObject.get('prop4')).to.exist;
-          expect(businessObject.get('prop4')).to.eql('prop4:foo');
-
-          expect(businessObject.get('prop5')).to.exist;
-          expect(businessObject.get('prop5')).to.eql('prop5:foo');
-        }
-      ));
-
 
       it('should set when updating property', inject(
         function(modeling) {
@@ -1789,36 +1600,6 @@ describe('provider/cloud-element-templates - ConditionalBehavior', function() {
 
     describe('shared-binding', function() {
 
-      it('should set when applying template', inject(
-        function() {
-
-          // when
-          const element = changeTemplate(
-            'Task_1', chainedConditionsSharedBindingTemplate
-          );
-
-          // then
-          const businessObject = getBusinessObject(element);
-
-          expect(businessObject.get('prop1')).to.exist;
-          expect(businessObject.get('prop1')).to.eql('prop1:foo');
-
-          expect(businessObject.get('prop3')).to.exist;
-          expect(businessObject.get('prop3')).to.eql('prop3_a:foo');
-
-          // TODO(nikku): the following scenario is not the expected output
-          // and currently broken:
-          //
-          //   [ prop4 -> prop4:bar | depends on prop3_b ] -
-          //   It is only valid when prop3_b is active with a particular
-          //   value, but due to the fact that another property [prop3_a]
-          //   uses the same technical binding it activates regardless
-          expect(businessObject.get('prop4')).to.to.exist;
-          expect(businessObject.get('prop4')).to.eql('prop4:bar');
-        }
-      ));
-
-
       it('should set when updating property', inject(
         function(modeling) {
 
@@ -1866,105 +1647,6 @@ describe('provider/cloud-element-templates - ConditionalBehavior', function() {
           expect(businessObject.get('prop3')).to.eql('prop3_b:foo');
 
           expect(businessObject.get('prop4')).not.to.exist;
-        }
-      ));
-
-    });
-
-  });
-
-
-  describe('user input', function() {
-
-    describe('should preserve valid <dropdown> values', function() {
-
-      it('when applying template', inject(
-        function(elementRegistry, modeling) {
-
-          // given
-          const element = elementRegistry.get('ServiceTask_1');
-          const businessObject = getBusinessObject(element);
-
-          modeling.updateModdleProperties(element, businessObject, {
-            root: 'Root B',
-            sub: '/B/2'
-          });
-
-          // assume
-          expect(businessObject.get('root')).to.eql('Root B');
-          expect(businessObject.get('sub')).to.eql('/B/2');
-
-          // when
-          const updatedElement = changeTemplate(element, dependentDropdownsTemplate);
-          const updatedBusinessObject = getBusinessObject(updatedElement);
-
-          // then
-          expect(updatedBusinessObject.get('root')).to.eql('Root B');
-          expect(updatedBusinessObject.get('sub')).to.eql('/B/2');
-        }
-      ));
-
-
-      it('when upgrading template', inject(
-        function(modeling) {
-
-          // given
-          const newTemplate = {
-            ...dependentDropdownsTemplate,
-            version: 2
-          };
-
-          const element = changeTemplate('ServiceTask_1', dependentDropdownsTemplate);
-          const businessObject = getBusinessObject(element);
-
-          modeling.updateModdleProperties(element, businessObject, {
-            root: 'Root B',
-            sub: '/B/2'
-          });
-
-          // assume
-          expect(businessObject.get('root')).to.eql('Root B');
-          expect(businessObject.get('sub')).to.eql('/B/2');
-
-          // when
-          const updatedElement = changeTemplate(element, newTemplate, dependentDropdownsTemplate);
-          const updatedBusinessObject = getBusinessObject(updatedElement);
-
-          // then
-          expect(updatedBusinessObject.get('root')).to.eql('Root B');
-          expect(updatedBusinessObject.get('sub')).to.eql('/B/2');
-        }
-      ));
-
-
-      it('when changing template', inject(
-        function(modeling) {
-
-          // given
-          const newTemplate = {
-            ...dependentDropdownsTemplate,
-            id: dependentDropdownsTemplate.id + '::v2'
-          };
-
-          const element = changeTemplate('ServiceTask_1', dependentDropdownsTemplate);
-          const businessObject = getBusinessObject(element);
-
-          modeling.updateModdleProperties(element, businessObject, {
-            root: 'Root B',
-            sub: '/B/2'
-          });
-
-          // assume
-          expect(businessObject.get('root')).to.eql('Root B');
-          expect(businessObject.get('sub')).to.eql('/B/2');
-
-          // when
-          const updatedElement = changeTemplate(element, newTemplate, dependentDropdownsTemplate);
-          const updatedBusinessObject = getBusinessObject(updatedElement);
-
-          // then
-          expect(updatedBusinessObject.get('root')).to.eql('Root B');
-          expect(updatedBusinessObject.get('sub')).to.eql('/B/2');
         }
       ));
 
