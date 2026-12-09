@@ -1,5 +1,6 @@
 import TestContainer from 'mocha-test-container-support';
 import { expect } from 'chai';
+import { spy } from 'sinon';
 
 import {
   bootstrapModeler,
@@ -21,6 +22,7 @@ import messageCorrelationDiagramXML from '../fixtures/message-correlation-key.bp
 import signalDiagramXML from '../fixtures/condition-signal.bpmn';
 
 import template from '../fixtures/condition.json';
+import multipleConditionsTemplate from '../fixtures/multiple-conditions.json';
 import chainedConditionsSimpleTemplate from '../fixtures/condition-chained.json';
 import chainedConditionsComplexTemplate from './ConditionalBehavior.condition-chained.json';
 import chainedConditionsSharedBindingTemplate from './ConditionalBehavior.condition-chained-shared-binding.json';
@@ -65,6 +67,73 @@ describe('provider/cloud-element-templates - ConditionalBehavior', function() {
       zeebe: zeebeModdlePackage
     }
   }));
+
+
+  describe('re-apply template', function() {
+
+    it('should not re-apply if the same properties apply', inject(function(eventBus, modeling) {
+
+      // given
+      const element = changeTemplate('Task_2', template);
+
+      const changeTemplateSpy = spy();
+
+      eventBus.on('commandStack.propertiesPanel.zeebe.changeTemplate.execute', changeTemplateSpy);
+
+      // when
+      modeling.updateProperties(element, {
+        customProperty: 'custom value'
+      });
+
+      // then
+      expect(changeTemplateSpy).not.to.have.been.called;
+      expect(getBusinessObject(element).get('customProperty')).to.eql('custom value');
+    }));
+
+
+    it('should not re-apply on template meta data update', inject(function(elementTemplates, eventBus, modeling) {
+
+      // given
+      const element = changeTemplate('Task_2', template);
+
+      elementTemplates.set([ template, multipleConditionsTemplate ]);
+
+      const changeTemplateSpy = spy();
+
+      eventBus.on('commandStack.propertiesPanel.zeebe.changeTemplate.execute', changeTemplateSpy);
+
+      // when
+      // as a template change records its template, before it writes properties
+      modeling.updateProperties(element, {
+        'zeebe:modelerTemplate': multipleConditionsTemplate.id
+      });
+
+      // then
+      expect(changeTemplateSpy).not.to.have.been.called;
+    }));
+
+
+    it('should ignore element without template', inject(function(elementRegistry, eventBus, modeling) {
+
+      // given
+      changeTemplate('Task_1', template);
+
+      const element = elementRegistry.get('ServiceTask_1');
+
+      const changeTemplateSpy = spy();
+
+      eventBus.on('commandStack.propertiesPanel.zeebe.changeTemplate.execute', changeTemplateSpy);
+
+      // when
+      modeling.updateProperties(element, {
+        name: 'foo'
+      });
+
+      // then
+      expect(changeTemplateSpy).not.to.have.been.called;
+    }));
+
+  });
 
 
   describe('update property', function() {
