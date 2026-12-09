@@ -1084,6 +1084,51 @@ describe('provider/cloud-element-templates - TemplateElementFactory', function()
       expectZeebePropertyValue(businessObject, 'bar');
     }));
 
+
+
+    it('should apply properties conditional on generated values', inject(function(templateElementFactory) {
+
+      // given
+      const elementTemplate = {
+        id: 'generated-condition',
+        name: 'Generated condition',
+        appliesTo: [ 'bpmn:Task' ],
+        elementType: {
+          value: 'bpmn:ServiceTask'
+        },
+        properties: [
+          {
+            id: 'webhookId',
+            type: 'Hidden',
+            generatedValue: {
+              type: 'uuid'
+            },
+            binding: {
+              type: 'zeebe:property',
+              name: 'inbound.context'
+            }
+          },
+          {
+            type: 'Hidden',
+            value: 'webhook',
+            binding: {
+              type: 'zeebe:property',
+              name: 'inbound.type'
+            },
+            condition: {
+              property: 'webhookId',
+              isEmpty: false
+            }
+          }
+        ]
+      };
+
+      // when
+      const element = templateElementFactory.create(elementTemplate);
+
+      // then
+      expectZeebePropertyValue(getBusinessObject(element), 'webhook');
+    }));
   });
 
 

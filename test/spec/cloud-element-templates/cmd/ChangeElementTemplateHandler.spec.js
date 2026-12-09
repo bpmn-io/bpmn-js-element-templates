@@ -1911,6 +1911,72 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
     });
 
 
+    describe('update element type', function() {
+
+      beforeEach(bootstrap(require('./event-type.bpmn').default));
+
+      function createMessageTemplate(elementType) {
+        return {
+          id: 'message-event',
+          name: 'Message event',
+          version: 1,
+          appliesTo: [ 'bpmn:StartEvent', 'bpmn:IntermediateCatchEvent' ],
+          elementType: {
+            value: elementType,
+            eventDefinition: 'bpmn:MessageEventDefinition'
+          },
+          properties: [
+            {
+              type: 'String',
+              value: '=orderId',
+              binding: {
+                type: 'bpmn:Message#zeebe:subscription#property',
+                name: 'correlationKey'
+              }
+            }
+          ]
+        };
+      }
+
+
+      it('should apply properties allowed on new element type', inject(function(elementRegistry) {
+
+        // given
+        const template = createMessageTemplate('bpmn:IntermediateCatchEvent');
+
+        // when
+        const event = changeTemplate('StartEvent_1', template);
+
+        // then
+        expect(is(event, 'bpmn:IntermediateCatchEvent')).to.be.true;
+
+        const subscription = findZeebeSubscription(findMessage(getBusinessObject(event)));
+
+        expect(subscription).to.exist;
+        expect(subscription.get('correlationKey')).to.equal('=orderId');
+      }));
+
+
+      it('should not apply properties not allowed on new element type', inject(function(elementRegistry) {
+
+        // given
+        const template = createMessageTemplate('bpmn:StartEvent');
+
+        // when
+        const event = changeTemplate('CatchEvent_1', template);
+
+        // then
+        expect(is(event, 'bpmn:StartEvent')).to.be.true;
+
+        const message = findMessage(getBusinessObject(event));
+        const subscription = message && findZeebeSubscription(message);
+
+        expect(subscription && subscription.get('correlationKey')).not.to.exist;
+      }));
+
+    });
+
+
     describe('update bpmn:Signal#property', function() {
 
       beforeEach(bootstrap(require('./signal-event.bpmn').default));
@@ -4785,6 +4851,42 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
           expect(name).not.to.exist;
         }));
 
+
+
+        it('new default on created element', inject(function(elementRegistry, modeling, templateElementFactory) {
+
+          // given
+          const oldTemplate = createTemplate({
+            label: 'Name',
+            type: 'String',
+            binding: {
+              type: 'property',
+              name: 'name'
+            }
+          });
+
+          const newTemplate = createTemplate({
+            label: 'Name',
+            type: 'String',
+            value: 'task-new-name',
+            binding: {
+              type: 'property',
+              name: 'name'
+            }
+          });
+
+          let task = modeling.createShape(
+            templateElementFactory.create({ ...oldTemplate, appliesTo: [ 'bpmn:Task' ] }),
+            { x: 500, y: 300 },
+            elementRegistry.get('Process_1')
+          );
+
+          // when
+          task = changeTemplate(task, newTemplate, oldTemplate);
+
+          // then
+          expect(getBusinessObject(task).get('name')).to.equal('task-new-name');
+        }));
       });
 
     });
@@ -4872,6 +4974,54 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         expect(taskDefinition.get('type')).to.equal('task-type-new');
       }));
 
+
+
+      it('property cleared', inject(function(elementRegistry) {
+
+        // given
+        const task = elementRegistry.get('Task_1');
+
+        const oldTemplate = createTemplate([
+          {
+            label: 'Retries',
+            type: 'String',
+            value: '3',
+            binding: {
+              type: 'zeebe:taskDefinition',
+              property: 'retries'
+            }
+          }
+        ]);
+
+        const newTemplate = createTemplate([
+          {
+            label: 'Retries',
+            type: 'String',
+            value: '5',
+            binding: {
+              type: 'zeebe:taskDefinition',
+              property: 'retries'
+            }
+          }
+        ]);
+
+        changeTemplate('Task_1', oldTemplate);
+
+        let taskDefinition = findExtension(task, 'zeebe:TaskDefinition');
+
+        updateBusinessObject('Task_1', taskDefinition, {
+          retries: ''
+        });
+
+        // when
+        changeTemplate(task, newTemplate, oldTemplate);
+
+        // then
+        taskDefinition = findExtension(task, 'zeebe:TaskDefinition');
+
+        expect(taskDefinition).to.exist;
+        expect(taskDefinition.get('retries')).to.equal('');
+      }));
     });
 
 
@@ -6858,6 +7008,36 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         expect(adHoc.get('outputElement')).to.equal('={ id: newValue }');
       }));
 
+
+
+      it('should keep cleared completion condition', inject(function(elementRegistry) {
+
+        // given
+        const createCompletionTemplate = value => ({
+          ...createTemplate([
+            {
+              label: 'Completion condition',
+              type: 'String',
+              value,
+              binding: { type: 'property', name: 'completionCondition' }
+            }
+          ]),
+          id: 'completion-template'
+        });
+
+        const oldTemplate = createCompletionTemplate('=done'),
+              newTemplate = createCompletionTemplate('=finished');
+
+        let subProcess = changeTemplate('AdHocSubProcess_1', oldTemplate);
+
+        updateBusinessObject(subProcess, getBusinessObject(subProcess).get('completionCondition'), { body: '' });
+
+        // when
+        subProcess = changeTemplate(subProcess, newTemplate, oldTemplate);
+
+        // then
+        expect(getBusinessObject(subProcess).get('completionCondition').get('body')).to.equal('');
+      }));
     });
 
 
@@ -8187,6 +8367,52 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         expect(updatedTimerEventDefinition.get('timeDuration').get('body')).to.equal('PT1H');
       }));
 
+
+
+      it('property cleared', inject(function(elementRegistry) {
+
+        // given
+        const event = elementRegistry.get('TimerCatchEvent_1');
+
+        const oldTemplate = createTemplate([
+          {
+            type: 'String',
+            value: 'PT30M',
+            binding: {
+              type: 'bpmn:TimerEventDefinition#property',
+              name: 'timeDuration'
+            }
+          }
+        ]);
+
+        const newTemplate = createTemplate([
+          {
+            type: 'String',
+            value: 'PT2H',
+            binding: {
+              type: 'bpmn:TimerEventDefinition#property',
+              name: 'timeDuration'
+            }
+          }
+        ]);
+
+        changeTemplate('TimerCatchEvent_1', oldTemplate);
+
+        const timeDuration = findTimerEventDefinition(event).get('timeDuration');
+
+        updateBusinessObject('TimerCatchEvent_1', timeDuration, {
+          body: ''
+        });
+
+        // when
+        changeTemplate(event, newTemplate, oldTemplate);
+
+        // then
+        const updatedTimeDuration = findTimerEventDefinition(event).get('timeDuration');
+
+        expect(updatedTimeDuration).to.exist;
+        expect(updatedTimeDuration.get('body')).to.equal('');
+      }));
     });
 
 
@@ -8489,6 +8715,94 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       });
 
+
+
+      it('should keep input guarded by cleared value', inject(function(elementRegistry, modeling, templateElementFactory) {
+
+        // given
+        const timeout = { type: 'zeebe:input', name: 'timeout' };
+
+        const createTimeoutTemplate = value => ({
+          ...createTemplate([
+            { id: 'timeout', label: 'Timeout', type: 'Number', value, binding: timeout },
+            {
+              label: 'Fallback',
+              type: 'String',
+              binding: { type: 'zeebe:input', name: 'fallback' },
+              condition: { property: 'timeout', isEmpty: true }
+            }
+          ]),
+          id: 'timeout-template',
+          appliesTo: [ 'bpmn:Task' ]
+        });
+
+        const oldTemplate = createTimeoutTemplate(),
+              newTemplate = createTimeoutTemplate(30);
+
+        let task = modeling.createShape(
+          templateElementFactory.create(oldTemplate),
+          { x: 500, y: 300 },
+          elementRegistry.get('Process_1')
+        );
+
+        updateBusinessObject(task, getInputParameter(task, 'timeout'), { source: '' });
+        updateBusinessObject(task, getInputParameter(task, 'fallback'), { source: 'fallback' });
+
+        // when
+        task = changeTemplate(task, newTemplate, oldTemplate);
+
+        // then
+        expect(getInputParameter(task, 'timeout').get('source')).to.equal('');
+        expect(getInputParameter(task, 'fallback').get('source')).to.equal('fallback');
+      }));
+
+
+      it('should keep property guarded by Boolean fixed in another mode', inject(function(elementRegistry) {
+
+        // given
+        // cf. inbound connectors deduplicating by an ID when the manual flag is set
+        const manualFlag = { type: 'zeebe:property', name: 'deduplicationModeManualFlag' };
+
+        const template = {
+          ...createTemplate([
+            {
+              id: 'deduplication',
+              label: 'Deduplication',
+              type: 'Dropdown',
+              value: 'manual',
+              choices: [ { name: 'By ID', value: 'manual' }, { name: 'Configurable', value: 'configurable' } ],
+              binding: { type: 'zeebe:property', name: 'deduplication' }
+            },
+            { type: 'Hidden', value: 'true', binding: manualFlag, condition: { property: 'deduplication', equals: 'manual' } },
+            {
+              id: 'deduplicationModeManualFlag',
+              label: 'Manual mode',
+              type: 'Boolean',
+              value: false,
+              binding: manualFlag,
+              condition: { property: 'deduplication', equals: 'configurable' }
+            },
+            {
+              label: 'Deduplication ID',
+              type: 'String',
+              value: 'default-id',
+              binding: { type: 'zeebe:property', name: 'deduplicationId' },
+              condition: { property: 'deduplicationModeManualFlag', equals: true }
+            }
+          ]),
+          id: 'inbound-template'
+        };
+
+        let task = changeTemplate('Task_1', template);
+
+        updateBusinessObject(task, getZeebeProperty(task, 'deduplicationId'), { value: 'order-events' });
+
+        // when
+        task = changeTemplate(task, template, template);
+
+        // then
+        expect(getZeebeProperty(task, 'deduplicationId').get('value')).to.equal('order-events');
+      }));
     });
   });
 
