@@ -2424,6 +2424,7 @@ describe('provider/cloud-element-templates - ElementTemplates - integration', fu
        * Existing values will be kept, if they are valid in the new template
        * Hidden values defined in the new template override existing values
        * New default values override old (unchanged) default values
+       * Values not governed by the new template are discarded
 
       For unit tests over all possbile values, see `./cmd/ChangeElementTemplateHandler.spec.js`
       cf. https://github.com/bpmn-io/bpmn-js-properties-panel/issues/638
@@ -2468,6 +2469,10 @@ describe('provider/cloud-element-templates - ElementTemplates - integration', fu
           {
             target: 'hiddenValue',
             source: 'existing'
+          },
+          {
+            target: 'undeclaredValue',
+            source: 'debug'
           }
         ]);
 
@@ -2493,6 +2498,9 @@ describe('provider/cloud-element-templates - ElementTemplates - integration', fu
             source: 'A1'
           }
         ]);
+
+        expect(findExtension(task, 'zeebe:TaskHeaders')).not.to.exist;
+        expect(findExtension(task, 'zeebe:Properties')).not.to.exist;
       }
     ));
 
@@ -2521,6 +2529,10 @@ describe('provider/cloud-element-templates - ElementTemplates - integration', fu
           {
             target: 'hiddenValue',
             source: 'A1'
+          },
+          {
+            target: 'undeclaredValue',
+            source: 'debug'
           }
         ]);
 
@@ -2546,6 +2558,9 @@ describe('provider/cloud-element-templates - ElementTemplates - integration', fu
             source: 'A2'
           }
         ]);
+
+        expect(findExtension(task, 'zeebe:TaskHeaders')).not.to.exist;
+        expect(findExtension(task, 'zeebe:Properties')).not.to.exist;
       }
     ));
 
@@ -2574,6 +2589,10 @@ describe('provider/cloud-element-templates - ElementTemplates - integration', fu
           {
             target: 'hiddenValue',
             source: 'A1'
+          },
+          {
+            target: 'undeclaredValue',
+            source: 'debug'
           }
         ]);
 
@@ -2599,6 +2618,9 @@ describe('provider/cloud-element-templates - ElementTemplates - integration', fu
             source: 'B'
           }
         ]);
+
+        expect(findExtension(task, 'zeebe:TaskHeaders')).not.to.exist;
+        expect(findExtension(task, 'zeebe:Properties')).not.to.exist;
       }
     ));
 
@@ -2626,6 +2648,10 @@ describe('provider/cloud-element-templates - ElementTemplates - integration', fu
           {
             target: 'hiddenValue',
             source: 'A1'
+          },
+          {
+            target: 'undeclaredValue',
+            source: 'debug'
           }
         ]);
 
@@ -2649,8 +2675,15 @@ describe('provider/cloud-element-templates - ElementTemplates - integration', fu
           {
             target: 'hiddenValue',
             source: 'A1'
+          },
+          {
+            target: 'undeclaredValue',
+            source: 'debug'
           }
         ]);
+
+        expect(findExtension(task, 'zeebe:TaskHeaders')).to.exist;
+        expect(findExtension(task, 'zeebe:Properties')).to.exist;
       }
     ));
 
@@ -2685,6 +2718,9 @@ describe('provider/cloud-element-templates - ElementTemplates - integration', fu
             source: 'A1'
           }
         ]);
+
+        expect(findExtension(task, 'zeebe:TaskHeaders')).not.to.exist;
+        expect(findExtension(task, 'zeebe:Properties')).not.to.exist;
       }
     ));
 
@@ -2760,6 +2796,10 @@ describe('provider/cloud-element-templates - ElementTemplates - integration', fu
           {
             target: 'hiddenValue',
             source: 'A1'
+          },
+          {
+            target: 'undeclaredValue',
+            source: 'debug'
           }
         ]);
 
@@ -2787,6 +2827,8 @@ describe('provider/cloud-element-templates - ElementTemplates - integration', fu
           }
         ]);
 
+        expect(findExtension(task, 'zeebe:TaskHeaders')).not.to.exist;
+        expect(findExtension(task, 'zeebe:Properties')).not.to.exist;
       }
     ));
 
