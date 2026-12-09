@@ -95,6 +95,27 @@ describe('provider/cloud-element-templates - ConditionalBehavior', function() {
     );
 
 
+    it('should add conditional entries to other element changed during template change', inject(
+      async function(eventBus, modeling) {
+
+        // given
+        const element = changeTemplate('Task_1', template);
+
+        eventBus.once('commandStack.propertiesPanel.zeebe.changeTemplate.postExecute', () => {
+          modeling.updateProperties(element, {
+            name: 'foo'
+          });
+        });
+
+        // when
+        changeTemplate('Task_2', template);
+
+        // then
+        expect(getBusinessObject(element).get('customProperty')).to.exist;
+      })
+    );
+
+
     it('should remove conditional entries', inject(
       async function(modeling) {
 

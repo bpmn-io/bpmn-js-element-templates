@@ -605,6 +605,117 @@ describe('provider/cloud-element-templates - update paths', function() {
       expect(getInput(updated, 'model')).to.eql('user');
     }));
 
+
+
+    describe('input guarded by changed values', function() {
+
+      // cf. REST connector, version 2 -> 3: methods are upper case
+
+      const methodChoices = [ 'get', 'post', 'delete' ].map(value => ({ name: value.toUpperCase(), value }));
+
+      const method = {
+        id: 'method',
+        type: 'Dropdown',
+        value: 'get',
+        choices: methodChoices,
+        binding: { type: 'zeebe:input', name: 'method' }
+      };
+
+      const body = {
+        id: 'body',
+        type: 'Text',
+        binding: { type: 'zeebe:input', name: 'body' },
+        condition: { property: 'method', oneOf: [ 'post', 'delete' ] }
+      };
+
+      const url = {
+        id: 'url',
+        type: 'String',
+        binding: { type: 'zeebe:input', name: 'url' }
+      };
+
+      const restV2 = createTemplate(2, [ url, method, body ]);
+
+      const restV3 = createTemplate(3, [
+        url,
+        {
+          ...method,
+          value: 'GET',
+          choices: methodChoices.map(({ name }) => ({ name, value: name }))
+        },
+        {
+          ...body,
+          condition: { property: 'method', oneOf: [ 'POST' ] }
+        }
+      ], [
+        {
+          beforeVersion: 3,
+          hints: [ { from: method.binding, to: method.binding, values: { get: 'GET', post: 'POST', 'delete': 'DELETE' } } ]
+        }
+      ]);
+
+
+      it('should remove input no longer guarded', inject(function(elementTemplates) {
+
+        // given
+        elementTemplates.set([ restV2, restV3 ]);
+
+        const element = createElement(restV2, { method: 'delete', body: '{ "id": 1 }' });
+
+        // when
+        const updated = elementTemplates.applyTemplate(element, restV3);
+
+        // then
+        expect(getInput(updated, 'method')).to.eql('DELETE');
+        expect(getInput(updated, 'body')).not.to.exist;
+      }));
+
+
+      it('should undo in one step', inject(function(elementTemplates, commandStack) {
+
+        // given
+        elementTemplates.set([ restV2, restV3 ]);
+
+        const element = createElement(restV2, { method: 'post', body: '{ "id": 1 }' });
+
+        const updated = elementTemplates.applyTemplate(element, restV3);
+
+        // when
+        commandStack.undo();
+
+        // then
+        expect(elementTemplates.get(updated)).to.equal(restV2);
+        expect(getInput(updated, 'method')).to.eql('post');
+        expect(getInput(updated, 'body')).to.eql('{ "id": 1 }');
+      }));
+
+
+      it('should not write kept input', inject(function(elementTemplates, eventBus) {
+
+        // given
+        elementTemplates.set([ restV2, restV3 ]);
+
+        const element = createElement(restV2, { url: 'https://example.com', method: 'post', body: '{ "id": 1 }' });
+
+        const urlInput = findInputParameter(findExtension(element, 'zeebe:IoMapping'), url.binding);
+
+        const updateSpy = spy();
+
+        eventBus.on('commandStack.element.updateModdleProperties.execute', ({ context }) => {
+          if (context.moddleElement === urlInput) {
+            updateSpy();
+          }
+        });
+
+        // when
+        const updated = elementTemplates.applyTemplate(element, restV3);
+
+        // then
+        expect(getInput(updated, 'url')).to.eql('https://example.com');
+        expect(updateSpy).not.to.have.been.called;
+      }));
+
+    });
   });
 
 
