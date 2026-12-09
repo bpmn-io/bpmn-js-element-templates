@@ -800,7 +800,6 @@ describe('provider/cloud-element-templates - ElementTemplatesPropertiesProvider'
     );
 
 
-
     it('should NOT display template group if only deprecated templates are available for element', inject(
       async function(elementRegistry, selection) {
 
@@ -1561,7 +1560,6 @@ describe('provider/cloud-element-templates - ElementTemplatesPropertiesProvider'
   });
 
 });
-
 
 
 // helper ////

@@ -726,7 +726,6 @@ describe('provider/element-templates - ElementTemplates', function() {
 });
 
 
-
 // helper ////
 
 /**

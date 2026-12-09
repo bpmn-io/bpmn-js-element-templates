@@ -4512,7 +4512,6 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 });
 
 
-
 // helpers //////////
 
 function changeTemplate(element, newTemplate, oldTemplate) {

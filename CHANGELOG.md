@@ -430,7 +430,6 @@ _No user visible changes._
 * `FEAT`: add conditional correlationKey rendering ([#19](https://github.com/bpmn-io/bpmn-js-element-templates/issues/19))
 * `DEPS`: update to `@bpmn-io/element-templates-validator@1.6.0`
 
-
 ## 1.8.0
 
 * `FEAT`: support receive and send task message templating ([#30](https://github.com/bpmn-io/bpmn-js-element-templates/pull/30))
@@ -460,7 +459,6 @@ _No user visible changes._
 
 * `FEAT`: visually show deprecated templates ([#11](https://github.com/bpmn-io/bpmn-js-element-templates/issues/11))
 * `DEPS`: update to `@bpmn-io/element-templates-validator@1.0.0`
-
 
 ## 1.3.0
 

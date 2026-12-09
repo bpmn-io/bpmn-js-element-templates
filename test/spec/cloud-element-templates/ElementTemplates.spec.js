@@ -2404,8 +2404,6 @@ describe('provider/cloud-element-templates - ElementTemplates - error handling o
 });
 
 
-
-
 describe('provider/cloud-element-templates - ElementTemplates - integration', function() {
 
   let container;

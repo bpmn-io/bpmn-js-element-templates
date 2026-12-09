@@ -3867,7 +3867,6 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
     }));
 
 
-
     describe('correlation key', function() {
 
       beforeEach(bootstrapPropertiesPanel(messageCorrelationDiagramXML, {
@@ -3914,7 +3913,6 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
 
 
   describe('bpmn:Signal#property', function() {
-
 
     it('should display', async function() {
 
@@ -4007,7 +4005,6 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
 
 
   describe('zeebe:calledElement', function() {
-
 
     it('should display', async function() {
 
@@ -4138,6 +4135,7 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
 
 
   describe('zeebe:CalledDecision', function() {
+
     it('should display', async function() {
 
       // when
@@ -4151,6 +4149,7 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
       expect(input).to.exist;
       expect(input.value).to.equal('aResultVariableName');
     });
+
 
     it('should change, setting `resultVariable`', async function() {
 
@@ -4168,8 +4167,8 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
       const calledDecision = findExtension(businessObject, 'zeebe:CalledDecision');
       expect(calledDecision).to.exist;
       expect(calledDecision).to.have.property('resultVariable', 'aNewResultVariableName');
-
     });
+
 
     it('should change, creating zeebe:CalledDecision if non-existing', inject(async function(elementTemplates, elementRegistry) {
 
@@ -4300,7 +4299,6 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
       const script = findExtension(businessObject, 'zeebe:Script');
       expect(script).to.exist;
       expect(script).to.have.property('resultVariable', 'aNewResultVariable');
-
     });
 
 
@@ -6228,7 +6226,6 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
         const feelIcon = domQuery('.bio-properties-panel-feel-icon', entry);
 
         expect(feelIcon).not.to.exist;
-
       });
 
 
@@ -6331,7 +6328,6 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
         const feelIcon = domQuery('.bio-properties-panel-feel-icon', entry);
 
         expect(feelIcon).not.to.exist;
-
       });
 
 

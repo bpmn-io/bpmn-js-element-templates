@@ -1770,7 +1770,6 @@ describe('provider/cloud-element-templates - ConditionalBehavior', function() {
 });
 
 
-
 // helpers //////////
 
 function changeTemplate(element, newTemplate, oldTemplate) {

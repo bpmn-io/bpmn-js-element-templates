@@ -1200,8 +1200,6 @@ export function setPropertyValue(bpmnFactory, commandStack, element, property, v
     }
   }
 
-
-
   if (commands.length) {
     const commandsToExecute = commands.filter((command) => command !== NO_OP);
 

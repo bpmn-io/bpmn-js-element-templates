@@ -606,7 +606,6 @@ describe('provider/cloud-element-templates - update paths', function() {
     }));
 
 
-
     describe('input guarded by changed values', function() {
 
       // cf. REST connector, version 2 -> 3: methods are upper case

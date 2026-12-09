@@ -433,7 +433,6 @@ describe('provider/cloud-element-templates - TemplateElementFactory', function()
     }));
 
 
-
     it('should handle <zeebe:taskHeader>', inject(function(templateElementFactory) {
 
       // given
@@ -1085,7 +1084,6 @@ describe('provider/cloud-element-templates - TemplateElementFactory', function()
     }));
 
 
-
     it('should apply properties conditional on generated values', inject(function(templateElementFactory) {
 
       // given
@@ -1129,11 +1127,11 @@ describe('provider/cloud-element-templates - TemplateElementFactory', function()
       // then
       expectZeebePropertyValue(getBusinessObject(element), 'webhook');
     }));
+
   });
 
 
   describe('generated value', function() {
-
 
     it('should apply generated values on task (uuid)', inject(function(templateElementFactory) {
 
@@ -1186,6 +1184,7 @@ describe('provider/cloud-element-templates - TemplateElementFactory', function()
       const subscription = findZeebeSubscription(message);
       expect(subscription.get('correlationKey')).to.match(uuidRegex, 'correlation key is not a uuid');
     }));
+
   });
 
 

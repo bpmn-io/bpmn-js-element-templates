@@ -4674,7 +4674,6 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
       });
 
 
-
       describe('number', function() {
 
         beforeEach(bootstrap(require('../fixtures/condition.bpmn').default));
@@ -5174,7 +5173,6 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         }));
 
 
-
         it('new default on created element', inject(function(elementRegistry, modeling, templateElementFactory) {
 
           // given
@@ -5295,7 +5293,6 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         expect(taskDefinition).to.exist;
         expect(taskDefinition.get('type')).to.equal('task-type-new');
       }));
-
 
 
       it('property cleared', inject(function(elementRegistry) {
@@ -7331,7 +7328,6 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
       }));
 
 
-
       it('should keep cleared completion condition', inject(function(elementRegistry) {
 
         // given
@@ -8690,7 +8686,6 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
       }));
 
 
-
       it('property cleared', inject(function(elementRegistry) {
 
         // given
@@ -8928,7 +8923,6 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
     });
 
 
-
     describe('conditions', function() {
 
       beforeEach(bootstrap(require('../fixtures/condition.bpmn').default));
@@ -9036,7 +9030,6 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         ));
 
       });
-
 
 
       it('should keep input guarded by cleared value', inject(function(elementRegistry, modeling, templateElementFactory) {
@@ -9878,7 +9871,6 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
   });
 
 });
-
 
 
 // helpers //////////
