@@ -939,6 +939,7 @@ describe('provider/cloud-element-templates - ConditionalBehavior', function() {
       // then
       expect(message).not.to.have.property('name');
     }));
+
   });
 
 
@@ -1078,6 +1079,7 @@ describe('provider/cloud-element-templates - ConditionalBehavior', function() {
         const subscription = findZeebeSubscription(findMessage(getBusinessObject(element)));
         expect(subscription).to.have.property('correlationKey', 'correlationKey');
       }));
+
     });
 
 
@@ -1177,6 +1179,7 @@ describe('provider/cloud-element-templates - ConditionalBehavior', function() {
       subscription = findZeebeSubscription(findMessage(businessObject));
       expect(subscription).to.not.exist;
     }));
+
   });
 
 
@@ -1375,6 +1378,7 @@ describe('provider/cloud-element-templates - ConditionalBehavior', function() {
         expect(rootElements).to.have.lengthOf(initialRootElements.length);
       })
     );
+
   });
 
 
@@ -1552,6 +1556,7 @@ describe('provider/cloud-element-templates - ConditionalBehavior', function() {
         expect(rootElements).to.have.lengthOf(initialRootElements.length);
       })
     );
+
   });
 
 
@@ -1765,6 +1770,7 @@ describe('provider/cloud-element-templates - ConditionalBehavior', function() {
       expectTaskHeaderValue(getBusinessObject(element), 'active');
 
     }));
+
   });
 
 });

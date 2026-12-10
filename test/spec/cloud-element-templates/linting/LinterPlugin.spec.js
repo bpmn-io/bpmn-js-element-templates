@@ -512,6 +512,7 @@ describe('cloud-element-templates/linting', function() {
     expect(report).to.have.property('id', 'Task_1');
     expect(report).to.have.property('message', 'Linked element template \'constraints.empty\' not found');
   });
+
 });
 
 

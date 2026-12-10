@@ -50,6 +50,7 @@ describe('provider/element-templates - ElementTemplatesLoader', function() {
       }
     }));
 
+
     it('should configure elementTemplates service', inject(function(elementTemplates) {
 
       // then
@@ -79,6 +80,7 @@ describe('provider/element-templates - ElementTemplatesLoader', function() {
         loadTemplates: templateProviderFn
       }
     }));
+
 
     it('should configure elementTemplates service', inject(function(elementTemplates) {
 

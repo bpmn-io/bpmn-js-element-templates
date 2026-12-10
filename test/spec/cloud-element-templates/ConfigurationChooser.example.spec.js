@@ -650,17 +650,21 @@ function renderSection(ctx, section) {
     renderSection(this, <StatesSection />);
   });
 
+
   it('severity on a data card', function() {
     renderSection(this, <SeveritySection />);
   });
+
 
   it('description & validation messages', function() {
     renderSection(this, <MessagesSection />);
   });
 
+
   it('actions menu (open)', function() {
     renderSection(this, <ActionsMenuSection />);
   });
+
 
   it('dropdown (open)', function() {
     renderSection(this, <DropdownSection />);

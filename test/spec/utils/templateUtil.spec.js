@@ -93,6 +93,7 @@ describe('provider/element-template - templateUtil', function() {
       // then
       expect(result).to.be.null;
     });
+
   });
 
 });

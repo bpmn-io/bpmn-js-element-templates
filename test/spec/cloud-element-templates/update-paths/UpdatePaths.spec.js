@@ -911,6 +911,7 @@ describe('provider/cloud-element-templates - update paths', function() {
       }));
 
     });
+
   });
 
 

@@ -487,6 +487,7 @@ describe('provider/element-templates - CreateHelper', function() {
       });
     }));
 
+
     it('should create script with implementation type script', inject(function(bpmnFactory) {
 
       // given
@@ -511,6 +512,7 @@ describe('provider/element-templates - CreateHelper', function() {
         }
       });
     }));
+
 
     it('should create script with with script format ignoring the implementation type for backwards compatibility', inject(function(bpmnFactory) {
 
@@ -537,6 +539,7 @@ describe('provider/element-templates - CreateHelper', function() {
       });
     }));
 
+
     it('should create class-based execution listener', inject(function(bpmnFactory) {
 
       // given
@@ -557,6 +560,7 @@ describe('provider/element-templates - CreateHelper', function() {
       });
     }));
 
+
     it('should create expression-based execution listener', inject(function(bpmnFactory) {
 
       // given
@@ -576,6 +580,7 @@ describe('provider/element-templates - CreateHelper', function() {
         expression: '${expression}'
       });
     }));
+
 
     it('should create delegateExpression-based execution listener', inject(function(bpmnFactory) {
 
@@ -622,6 +627,7 @@ describe('provider/element-templates - CreateHelper', function() {
       expect(error.$type).to.eql('bpmn:Error');
       expect(error.id.indexOf('Error_' + binding.errorRef)).to.equal(0);
     }));
+
   });
 
 });

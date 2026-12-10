@@ -61,20 +61,26 @@ describe('provider/element-templates - Translate', function() {
     await act(() => selection.select(element));
   }));
 
+
   describe('Template group', function() {
+
     it('should apply the `translate` service for the Template group title', inject(function() {
       const titleEl = domQuery('[data-group-id="group-ElementTemplates__Template"] .bio-properties-panel-group-header-title', container);
 
       expect(titleEl.textContent).to.equal('Template:translated');
     }));
+
   });
 
+
   describe('Custom Properties group', function() {
+
     it('should apply the `translate` service for the Custom Properties group title', inject(function() {
       const titleEl = domQuery('[data-group-id="group-ElementTemplates__CustomProperties"] .bio-properties-panel-group-header-title', container);
 
       expect(titleEl.textContent).to.equal('Custom properties:translated');
     }));
+
 
     it('should apply the `translate` service for a Boolean entry', inject(function() {
       const booleanEntry = domQuery('[data-group-id="group-ElementTemplates__CustomProperties"] [data-entry-id="custom-entry-foo-0"]', container);
@@ -85,6 +91,7 @@ describe('provider/element-templates - Translate', function() {
       const descriptionEl = domQuery('.bio-properties-panel-description', booleanEntry);
       expect(descriptionEl.textContent).to.equal('BooleanDescription:translated');
     }));
+
 
     it('should apply the `translate` service for a Dropdown entry', inject(function() {
       const dropdownEntry = domQuery('[data-group-id="group-ElementTemplates__CustomProperties"] [data-entry-id="custom-entry-foo-1"]', container);
@@ -100,6 +107,7 @@ describe('provider/element-templates - Translate', function() {
       expect(options[1].textContent).to.equal('Choice2:translated');
     }));
 
+
     it('should apply the `translate` service for a String entry', inject(function() {
       const stringEntry = domQuery('[data-group-id="group-ElementTemplates__CustomProperties"] [data-entry-id="custom-entry-foo-2"]', container);
 
@@ -110,6 +118,7 @@ describe('provider/element-templates - Translate', function() {
       expect(descriptionEl.textContent).to.equal('StringDescription:translated');
     }));
 
+
     it('should apply the `translate` service for a Text entry', inject(function() {
       const textEntry = domQuery('[data-group-id="group-ElementTemplates__CustomProperties"] [data-entry-id="custom-entry-foo-3"]', container);
 
@@ -119,5 +128,7 @@ describe('provider/element-templates - Translate', function() {
       const descriptionEl = domQuery('.bio-properties-panel-description', textEntry);
       expect(descriptionEl.textContent).to.equal('TextDescription:translated');
     }));
+
   });
+
 });

@@ -932,6 +932,7 @@ describe('provider/cloud-element-templates - Validator', function() {
 
         expect(valid(templates)).to.be.empty;
       });
+
     });
 
   });

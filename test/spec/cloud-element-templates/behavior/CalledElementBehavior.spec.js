@@ -27,7 +27,6 @@ describe('CalledElementBehavior', function() {
     container = TestContainer.get(this);
   });
 
-
   beforeEach(bootstrapModeler(diagramXML, {
     container,
     modules: [
@@ -157,7 +156,9 @@ describe('CalledElementBehavior', function() {
         });
       })
     );
+
   });
+
 });
 
 

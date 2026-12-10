@@ -248,7 +248,6 @@ describe('provider/cloud-element-templates - TemplateElementFactory', function()
 
   describe('providers', function() {
 
-
     it('should NOT create extension elements - not needed', inject(function(templateElementFactory) {
 
       // given
@@ -622,6 +621,7 @@ describe('provider/cloud-element-templates - TemplateElementFactory', function()
       expect(timeDate.get('body')).to.equal('=now() + duration("PT1H")');
     }));
 
+
     it('should handle <bpmn:TimerEventDefinition#property> - timeCycle on boundary event making it non-interrupting', inject(function(templateElementFactory) {
 
       // given
@@ -747,6 +747,7 @@ describe('provider/cloud-element-templates - TemplateElementFactory', function()
       // then
       expect(userTask).to.exist;
     }));
+
 
     it('should handle <zeebe:calledDecision>', inject(function(templateElementFactory) {
 
@@ -1204,6 +1205,7 @@ describe('provider/cloud-element-templates - TemplateElementFactory', function()
       expect(completionCondition).to.exist;
       expect(is(completionCondition, 'bpmn:Expression'), 'should be a BPMN expression').to.be.true;
     }));
+
   });
 
 });

@@ -77,6 +77,7 @@ describe('provider/cloud-element-templates - BooleanProperty', function() {
       input = findInput('checkbox', entry);
     }));
 
+
     it('should render boolean field', async function() {
 
       // then
@@ -92,6 +93,7 @@ describe('provider/cloud-element-templates - BooleanProperty', function() {
       // then
       expectProperty('property', 'cancelRemainingInstances', true);
     });
+
   });
 
 
@@ -104,6 +106,7 @@ describe('provider/cloud-element-templates - BooleanProperty', function() {
       entry = findEntry('custom-entry-booleanField.feel.disabled-0', container);
       input = findInput('checkbox', entry);
     });
+
 
     it('should render boolean field', async function() {
 
@@ -134,6 +137,7 @@ describe('provider/cloud-element-templates - BooleanProperty', function() {
       outputEntry = findEntry('custom-entry-booleanField.feel.no-feel-1', container);
     });
 
+
     it('should render boolean field', async function() {
 
       // then
@@ -160,6 +164,7 @@ describe('provider/cloud-element-templates - BooleanProperty', function() {
       // then
       expectZeebeOutput('no-feel', 'BooleanProperty', '=true');
     });
+
   });
 
 
@@ -172,6 +177,7 @@ describe('provider/cloud-element-templates - BooleanProperty', function() {
       entry = findEntry('custom-entry-booleanField.feel.required-0', container);
       input = domQuery('.bio-properties-panel-feel-editor-container', entry);
     });
+
 
     it('should render as FEEL field', async function() {
 
@@ -192,6 +198,7 @@ describe('provider/cloud-element-templates - BooleanProperty', function() {
       entry = findEntry('custom-entry-booleanField.feel.static-0', container);
       input = findInput('checkbox', entry);
     });
+
 
     it('should render boolean field', async function() {
 
@@ -305,7 +312,6 @@ describe('provider/cloud-element-templates - BooleanProperty', function() {
       });
 
     });
-
 
   });
 

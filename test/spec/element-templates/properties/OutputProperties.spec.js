@@ -145,6 +145,7 @@ describe('provider/element-templates - OutputProperties', function() {
       expect(label).to.exist;
       expect(label.innerText).to.equal('<unnamed>');
     });
+
   });
 
 
@@ -315,6 +316,7 @@ describe('provider/element-templates - OutputProperties', function() {
         expect(outputParameter.get('camunda:name')).to.equal('foo');
         expect(outputParameter.get('camunda:value')).to.equal('notCreated');
       }));
+
     });
 
 

@@ -165,6 +165,7 @@ describe('provider/cloud-element-templates - ReplaceBehavior', function() {
         expect(businessObject.get('zeebe:modelerTemplate')).not.to.exist;
       })
     );
+
   });
 
 

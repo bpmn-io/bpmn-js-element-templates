@@ -287,6 +287,7 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
       expect(is(expression, 'bpmn:FormalExpression')).to.be.true;
       expect(expression.get('body')).to.equal('=bar');
     }));
+
   });
 
 
@@ -301,6 +302,7 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
     afterEach(function() {
       window.onerror = errorHandler;
     });
+
 
     it('should fail to change', inject(async function(elementTemplates) {
 
@@ -325,6 +327,7 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
       expect(changeSpy).to.have.been.calledOnce;
       expect(task.businessObject.get('extensionElements')).to.equal(initialValue);
     }));
+
   });
 
 
@@ -381,6 +384,7 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
       expect(input.value).to.eql('');
       expect(businessObject.get('test')).to.be.eql('');
     });
+
   });
 
 
@@ -1608,7 +1612,6 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
         modelerConfigurationName: 'Slack Development'
       });
     }));
-
 
   });
 
@@ -3682,7 +3685,6 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
 
   describe('bpmn:Message#property', function() {
 
-
     it('should display', async function() {
 
       // when
@@ -3774,7 +3776,6 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
 
 
   describe('bpmn:Message#zeebe:subscription#property', function() {
-
 
     it('should display', async function() {
 
@@ -3909,6 +3910,7 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
       }));
 
     });
+
   });
 
 
@@ -4131,6 +4133,7 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
       // then
       expect(calledElement).to.have.property('propagateAllChildVariables', false);
     });
+
   });
 
 
@@ -5817,7 +5820,6 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
       ]
     }));
 
-
     beforeEach(inject(async function(elementTemplates) {
 
       // given
@@ -5931,7 +5933,6 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
         modelingModule
       ]
     }));
-
 
     beforeEach(inject(async function(elementTemplates) {
 
