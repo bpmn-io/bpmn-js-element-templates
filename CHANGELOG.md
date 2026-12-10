@@ -6,8 +6,11 @@ All notable changes to [bpmn-js-element-templates](https://github.com/bpmn-io/bp
 
 ___Note:__ Yet to be released changes appear here._
 
+## 2.42.0
+
 * `FEAT`: offer _Change_ in every template menu ([#317](https://github.com/bpmn-io/bpmn-js-element-templates/issues/317), [#321](https://github.com/bpmn-io/bpmn-js-element-templates/pull/321))
-* `FIX`: keep user input guarded by values a template change sets, e.g. a value mapped by `updatePaths`, a new default, or a preset ([camunda/camunda-modeler#6376](https://github.com/camunda/camunda-modeler/issues/6376))
+* `FIX`: preserve dependent user input valid across template changes ([#335](https://github.com/bpmn-io/bpmn-js-element-templates/pull/335))
+* `CHORE`: resolve template values before writing them ([#335](https://github.com/bpmn-io/bpmn-js-element-templates/pull/335))
 * `DEPS`: update to `bpmnlint@12.2.0`
 * `DEPS`: update to `uuid@14.0.3`
 
