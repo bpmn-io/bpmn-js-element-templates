@@ -70,6 +70,27 @@ function getVersionUpdateSteps(template, version = 0) {
 }
 
 /**
+ * Get the values the given steps move: from properties that apply before the
+ * change, as values of inactive properties are not user input.
+ *
+ * @param {Array<UpdateStep>} steps
+ * @param {Object} oldTemplate
+ * @param {(binding: Object) => any} read value of a binding on the element
+ * @param {(property: Object) => boolean} isActive whether a property applies
+ *
+ * @return {Array<{ binding: Object, value: any }>} values to write
+ */
+export function getMovedValues(steps, oldTemplate, read, isActive) {
+  const properties = oldTemplate.properties.filter(isActive);
+
+  return applyUpdateSteps(steps, binding => {
+    if (properties.some(property => isSameBinding(property.binding, binding))) {
+      return read(binding);
+    }
+  });
+}
+
+/**
  * Apply the hints of the given steps in order. Hints of a step read the values
  * before that step, so a step can read a binding it writes, e.g. to swap two
  * bindings. Each step reads the result of the previous ones, so consecutive

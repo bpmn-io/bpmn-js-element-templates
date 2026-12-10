@@ -1,11 +1,8 @@
 import CommandInterceptor from 'diagram-js/lib/command/CommandInterceptor';
 
-import { applyConditions } from '../util/conditionUtil';
+import { isConditionMet } from '../util/conditionUtil';
 
-import {
-  applyUpdateSteps,
-  isSameBinding
-} from '../util/updatePathsUtil';
+import { getMovedValues } from '../util/updatePathsUtil';
 
 import { getRawPropertyValue } from '../util/propertyUtil';
 
@@ -33,14 +30,12 @@ export default class UpdatePathsBehavior extends CommandInterceptor {
 
       const steps = elementTemplates._getUpdateSteps(oldTemplate, newTemplate);
 
-      // values of inactive properties are not user input
-      const { properties } = applyConditions(element, oldTemplate);
-
-      context.movedValues = applyUpdateSteps(steps, binding => {
-        if (properties.some(property => isSameBinding(property.binding, binding))) {
-          return getRawPropertyValue(element, { binding });
-        }
-      });
+      context.movedValues = getMovedValues(
+        steps,
+        oldTemplate,
+        binding => getRawPropertyValue(element, { binding }),
+        property => isConditionMet(element, oldTemplate.properties, property)
+      );
     }, true);
   }
 }
