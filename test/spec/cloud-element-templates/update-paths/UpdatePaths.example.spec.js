@@ -34,7 +34,7 @@ insertBpmnStyles();
 
 insertCSS(
   'element-template-changelog.css',
-  require('@bpmn-io/element-template-changelog/assets/element-template-changelog.css').default
+  require('@bpmn-io/element-template-changelog/assets/element-template-changelog.css')
 );
 
 insertCSS('migration-example.css', `

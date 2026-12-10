@@ -1258,7 +1258,7 @@ describe('provider/element-templates - CustomProperties', function() {
 
     describe('dropdown', function() {
 
-      beforeEach(bootstrapPropertiesPanel(require('./CustomProperties.dropdown.bpmn').default, {
+      beforeEach(bootstrapPropertiesPanel(require('./CustomProperties.dropdown.bpmn'), {
         container,
         debounceInput: false,
         elementTemplates,
@@ -1650,7 +1650,7 @@ describe('provider/element-templates - CustomProperties', function() {
 
   describe('default-types', function() {
 
-    beforeEach(bootstrapPropertiesPanel(require('./CustomProperties.missing-types.bpmn').default, {
+    beforeEach(bootstrapPropertiesPanel(require('./CustomProperties.missing-types.bpmn'), {
       container,
       debounceInput: false,
       elementTemplates: require('./CustomProperties.missing-types.json'),

@@ -85,7 +85,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe:modelerTemplate and zeebe:modelerTemplateVersion', function() {
 
-      beforeEach(bootstrap(require('./task.bpmn').default));
+      beforeEach(bootstrap(require('./task.bpmn')));
 
       const newTemplate = require('./task-template-1.json');
 
@@ -138,7 +138,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe:modelerTemplateIcon', function() {
 
-      beforeEach(bootstrap(require('./task.bpmn').default));
+      beforeEach(bootstrap(require('./task.bpmn')));
 
       const newTemplate = require('./icon-template-1.json');
 
@@ -199,7 +199,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update name', function() {
 
-      beforeEach(bootstrap(require('./task.bpmn').default));
+      beforeEach(bootstrap(require('./task.bpmn')));
 
       const newTemplate = require('./task-template-1.json');
 
@@ -271,7 +271,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('zeebe:taskDefinition:type specified', function() {
 
-        beforeEach(bootstrap(require('./task-definition.bpmn').default));
+        beforeEach(bootstrap(require('./task-definition.bpmn')));
 
         const newTemplate = require('./task-template-1.json');
 
@@ -471,7 +471,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('zeebe:taskDefinition:type not specified', function() {
 
-        beforeEach(bootstrap(require('./task-definition.bpmn').default));
+        beforeEach(bootstrap(require('./task-definition.bpmn')));
 
         const newTemplate = require('./task-template-no-properties.json');
 
@@ -497,7 +497,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('hidden', function() {
 
-        beforeEach(bootstrap(require('./task-definition.bpmn').default));
+        beforeEach(bootstrap(require('./task-definition.bpmn')));
 
         const newTemplate = require('./task-template-1-hidden.json');
 
@@ -530,7 +530,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('dropdown', function() {
 
-        beforeEach(bootstrap(require('./task-input-output.bpmn').default));
+        beforeEach(bootstrap(require('./task-input-output.bpmn')));
 
         const newTemplate = require('./task-template-1-dropdown.json');
 
@@ -584,7 +584,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('zeebe:taskDefinition:type and zeebe:taskDefinition', function() {
 
-        beforeEach(bootstrap(require('./task.bpmn').default));
+        beforeEach(bootstrap(require('./task.bpmn')));
 
 
         it('should handle zeebe:taskDefinition:type and zeebe:taskDefinition', inject(function(elementRegistry) {
@@ -630,7 +630,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('zeebe:Input and zeebe:Output specified', function() {
 
-        beforeEach(bootstrap(require('./task-input-output.bpmn').default));
+        beforeEach(bootstrap(require('./task-input-output.bpmn')));
 
         const newTemplate = require('./task-template-1.json');
 
@@ -818,7 +818,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('optional', function() {
 
-        beforeEach(bootstrap(require('./task.bpmn').default));
+        beforeEach(bootstrap(require('./task.bpmn')));
 
         const newTemplate = require('./task-template-optional.json');
 
@@ -864,7 +864,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('hidden', function() {
 
-        beforeEach(bootstrap(require('./task-input-output.bpmn').default));
+        beforeEach(bootstrap(require('./task-input-output.bpmn')));
 
         const newTemplate = require('./task-template-1-hidden.json');
 
@@ -918,7 +918,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('dropdown', function() {
 
-        beforeEach(bootstrap(require('./task-input-output.bpmn').default));
+        beforeEach(bootstrap(require('./task-input-output.bpmn')));
 
         const newTemplate = require('./task-template-1-dropdown.json');
 
@@ -972,7 +972,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('zeebe:Input and zeebe:Output not specified', function() {
 
-        beforeEach(bootstrap(require('./task-input-output.bpmn').default));
+        beforeEach(bootstrap(require('./task-input-output.bpmn')));
 
         const newTemplate = require('./task-template-no-properties.json');
 
@@ -1002,7 +1002,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('zeebe:Header specified', function() {
 
-        beforeEach(bootstrap(require('./task-headers.bpmn').default));
+        beforeEach(bootstrap(require('./task-headers.bpmn')));
 
         const newTemplate = require('./task-template-1.json');
 
@@ -1148,7 +1148,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('hidden', function() {
 
-        beforeEach(bootstrap(require('./task-headers.bpmn').default));
+        beforeEach(bootstrap(require('./task-headers.bpmn')));
 
         const newTemplate = require('./task-template-1-hidden.json');
 
@@ -1187,7 +1187,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('dropdown', function() {
 
-        beforeEach(bootstrap(require('./task-headers.bpmn').default));
+        beforeEach(bootstrap(require('./task-headers.bpmn')));
 
         const newTemplate = require('./task-template-1-dropdown.json');
 
@@ -1229,7 +1229,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
         const newTemplate = require('./task-template-no-properties.json');
 
-        beforeEach(bootstrap(require('./task-headers.bpmn').default));
+        beforeEach(bootstrap(require('./task-headers.bpmn')));
 
 
         it('should override existing', inject(function(elementRegistry) {
@@ -1256,7 +1256,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
         const newTemplate = require('./task-template-header-empty.json');
 
-        beforeEach(bootstrap(require('./task-headers.bpmn').default));
+        beforeEach(bootstrap(require('./task-headers.bpmn')));
 
 
         it('should not create zeebe:Header', inject(function(elementRegistry) {
@@ -1288,7 +1288,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       const newTemplate = require('./task-template-elementType-1.json');
 
-      beforeEach(bootstrap(require('./task.bpmn').default));
+      beforeEach(bootstrap(require('./task.bpmn')));
 
 
       it('execute', inject(function(elementRegistry) {
@@ -1370,7 +1370,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('zeebe:Property specified', function() {
 
-        beforeEach(bootstrap(require('./zeebe-properties.bpmn').default));
+        beforeEach(bootstrap(require('./zeebe-properties.bpmn')));
 
         const newTemplate = require('./task-template-1.json');
 
@@ -1515,7 +1515,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('optional', function() {
 
-        beforeEach(bootstrap(require('./task.bpmn').default));
+        beforeEach(bootstrap(require('./task.bpmn')));
 
         const newTemplate = require('./task-template-optional.json');
 
@@ -1560,7 +1560,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('hidden', function() {
 
-        beforeEach(bootstrap(require('./zeebe-properties.bpmn').default));
+        beforeEach(bootstrap(require('./zeebe-properties.bpmn')));
 
         const newTemplate = require('./task-template-1-hidden.json');
 
@@ -1600,7 +1600,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('dropdown', function() {
 
-        beforeEach(bootstrap(require('./zeebe-properties.bpmn').default));
+        beforeEach(bootstrap(require('./zeebe-properties.bpmn')));
 
         const newTemplate = require('./task-template-1-dropdown.json');
 
@@ -1643,7 +1643,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
         const newTemplate = require('./task-template-no-properties.json');
 
-        beforeEach(bootstrap(require('./zeebe-properties.bpmn').default));
+        beforeEach(bootstrap(require('./zeebe-properties.bpmn')));
 
 
         it('should override existing', inject(function(elementRegistry) {
@@ -1670,7 +1670,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update bpmn:Message#property', function() {
 
-      beforeEach(bootstrap(require('./event.bpmn').default));
+      beforeEach(bootstrap(require('./event.bpmn')));
 
       const newTemplate = require('./event-template-1.json');
 
@@ -1778,7 +1778,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update bpmn:Message#zeebe:subscription#property', function() {
 
-      beforeEach(bootstrap(require('./event.bpmn').default));
+      beforeEach(bootstrap(require('./event.bpmn')));
 
       const newTemplate = require('./event-template-2.json');
 
@@ -1916,7 +1916,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update element type', function() {
 
-      beforeEach(bootstrap(require('./event-type.bpmn').default));
+      beforeEach(bootstrap(require('./event-type.bpmn')));
 
       function createMessageTemplate(elementType) {
         return {
@@ -1982,7 +1982,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update bpmn:Signal#property', function() {
 
-      beforeEach(bootstrap(require('./signal-event.bpmn').default));
+      beforeEach(bootstrap(require('./signal-event.bpmn')));
 
       const newTemplate = require('./signal-event-template-1.json');
 
@@ -2090,7 +2090,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update bpmn:TimerEventDefinition#property', function() {
 
-      beforeEach(bootstrap(require('./timer-event.bpmn').default));
+      beforeEach(bootstrap(require('./timer-event.bpmn')));
 
       const timeCycleTemplate = require('./timer-event-template-cycle.json');
       const timeCycleBoundaryTemplate = require('./timer-event-template-cycle-boundary.json');
@@ -2332,7 +2332,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update bpmn:ConditionalEventDefinition#property', function() {
 
-      beforeEach(bootstrap(require('./conditional-event.bpmn').default));
+      beforeEach(bootstrap(require('./conditional-event.bpmn')));
 
       const conditionTemplate = require('./conditional-event-template-condition.json');
       const otherEventTemplate = require('./event-template-1.json');
@@ -2451,7 +2451,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('bpmn:ConditionalEventDefinition#zeebe:conditionalFilter#property', function() {
 
-      beforeEach(bootstrap(require('./conditional-event.bpmn').default));
+      beforeEach(bootstrap(require('./conditional-event.bpmn')));
 
       const filterTemplate = require('./conditional-event-template-filter.json');
       const otherEventTemplate = require('./event-template-1.json');
@@ -2571,7 +2571,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe:calledElement', function() {
 
-      beforeEach(bootstrap(require('./task.bpmn').default));
+      beforeEach(bootstrap(require('./task.bpmn')));
 
       const newTemplate = require('./called-element.json');
 
@@ -2645,7 +2645,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe:calledElement businessId', function() {
 
-      beforeEach(bootstrap(require('./task.bpmn').default));
+      beforeEach(bootstrap(require('./task.bpmn')));
 
       const newTemplate = require('./called-element-business-id.json');
 
@@ -2720,7 +2720,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('attribute absent', function() {
 
-        beforeEach(bootstrap(require('./called-element-propagate-absent.bpmn').default));
+        beforeEach(bootstrap(require('./called-element-propagate-absent.bpmn')));
 
 
         it('should override moddle default <propagateAllParentVariables=true> with template <false>',
@@ -2744,7 +2744,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('attribute explicitly set', function() {
 
-        beforeEach(bootstrap(require('./called-element-propagate.bpmn').default));
+        beforeEach(bootstrap(require('./called-element-propagate.bpmn')));
 
 
         it('should keep explicitly set <propagateAllParentVariables=true>',
@@ -2770,7 +2770,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('Boolean binding upgrade (old template known)', function() {
 
-      beforeEach(bootstrap(require('./task.bpmn').default));
+      beforeEach(bootstrap(require('./task.bpmn')));
 
 
       it('should apply new default when old template had no default and attribute is absent',
@@ -2831,7 +2831,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('String binding', function() {
 
-        beforeEach(bootstrap(require('./task.bpmn').default));
+        beforeEach(bootstrap(require('./task.bpmn')));
 
 
         it('should replace a value that mirrors the old template default', inject(function(elementRegistry) {
@@ -2901,7 +2901,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('Boolean binding', function() {
 
-        beforeEach(bootstrap(require('./called-element-propagate.bpmn').default));
+        beforeEach(bootstrap(require('./called-element-propagate.bpmn')));
 
 
         it('should replace a value that mirrors the old template default', inject(function(elementRegistry) {
@@ -2973,7 +2973,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('create message with zeebe:modelerTemplate', function() {
 
-      beforeEach(bootstrap(require('./event.bpmn').default));
+      beforeEach(bootstrap(require('./event.bpmn')));
 
 
       it('should apply zeebe:modelerTemplate if bpmn:Message#property specified', inject(
@@ -3049,7 +3049,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('create signal with zeebe:modelerTemplate', function() {
 
-      beforeEach(bootstrap(require('./signal-event.bpmn').default));
+      beforeEach(bootstrap(require('./signal-event.bpmn')));
 
 
       it('should apply zeebe:modelerTemplate if bpmn:Signal#property specified', inject(
@@ -3103,7 +3103,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('referenced elements', function() {
 
-      beforeEach(bootstrap(require('./shared-referenced-elements.bpmn').default));
+      beforeEach(bootstrap(require('./shared-referenced-elements.bpmn')));
 
 
       withBpmnJs('>=18.0.0')('should create new signal when applying template with string input to element sharing signal', inject(
@@ -3182,7 +3182,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('generated value', function() {
 
-      beforeEach(bootstrap(require('./generated-values.bpmn').default));
+      beforeEach(bootstrap(require('./generated-values.bpmn')));
 
 
       it('should apply generated value (uuid)', inject(function(elementRegistry) {
@@ -3259,7 +3259,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('integration', function() {
 
-      beforeEach(bootstrap(require('./task.bpmn').default));
+      beforeEach(bootstrap(require('./task.bpmn')));
 
 
       it('should NOT create unnecessary message', inject(function(elementRegistry) {
@@ -3312,7 +3312,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('zeebe:adHoc', function() {
 
-      beforeEach(bootstrap(require('./ad-hoc.bpmn').default));
+      beforeEach(bootstrap(require('./ad-hoc.bpmn')));
 
       const newTemplate = require('./ad-hoc.json');
 
@@ -3392,7 +3392,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe:LinkedElement', function() {
 
-      beforeEach(bootstrap(require('./linked-resource.bpmn').default));
+      beforeEach(bootstrap(require('./linked-resource.bpmn')));
 
 
       describe('zeebe:LinekedElement specified', function() {
@@ -3560,7 +3560,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe:calledDecision', function() {
 
-      beforeEach(bootstrap(require('./business-rule-tasks.bpmn').default));
+      beforeEach(bootstrap(require('./business-rule-tasks.bpmn')));
 
       const newTemplate = require('./called-decision.json');
 
@@ -3714,7 +3714,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('zeebe:formDefinition', function() {
 
-      beforeEach(bootstrap(require('./form-definition.bpmn').default));
+      beforeEach(bootstrap(require('./form-definition.bpmn')));
 
       const newTemplate = require('./form-definition.json');
 
@@ -3833,7 +3833,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe:script', function() {
 
-      beforeEach(bootstrap(require('./task.bpmn').default));
+      beforeEach(bootstrap(require('./task.bpmn')));
 
       const newTemplate = require('./script-task.json');
 
@@ -3904,7 +3904,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
       it('discards `taskDefinition`', inject(function(elementRegistry) {
 
         // given
-        bootstrap(require('./task-definition.bpmn').default);
+        bootstrap(require('./task-definition.bpmn'));
         let task = elementRegistry.get('Task_1');
 
         // when
@@ -3927,7 +3927,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('zeebe:assignmentDefinition', function() {
 
-      beforeEach(bootstrap(require('./assignment-definition.bpmn').default));
+      beforeEach(bootstrap(require('./assignment-definition.bpmn')));
 
       const newTemplate = require('./assignment-definition.json');
 
@@ -4016,7 +4016,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('zeebe:priorityDefinition', function() {
 
-      beforeEach(bootstrap(require('./priority-definition.bpmn').default));
+      beforeEach(bootstrap(require('./priority-definition.bpmn')));
 
       const newTemplate = require('./priority-definition.json');
 
@@ -4104,7 +4104,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('zeebe:jobPriorityDefinition', function() {
 
-      beforeEach(bootstrap(require('./job-priority-definition.bpmn').default));
+      beforeEach(bootstrap(require('./job-priority-definition.bpmn')));
 
       const newTemplate = require('./job-priority-definition.json');
 
@@ -4218,7 +4218,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('zeebe:taskSchedule', function() {
 
-      beforeEach(bootstrap(require('./task-schedule.bpmn').default));
+      beforeEach(bootstrap(require('./task-schedule.bpmn')));
 
       const newTemplate = require('./task-schedule.json');
 
@@ -4307,7 +4307,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('FEEL Boolean and Numbers', function() {
 
-      beforeEach(bootstrap(require('./casted-values.bpmn').default));
+      beforeEach(bootstrap(require('./casted-values.bpmn')));
 
 
       describe('Boolean', function() {
@@ -4331,7 +4331,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         // cf. https://github.com/camunda/camunda-modeler/issues/6174
         describe('existing user-configured value', function() {
 
-          beforeEach(bootstrap(require('./boolean-zeebe-property-existing.bpmn').default));
+          beforeEach(bootstrap(require('./boolean-zeebe-property-existing.bpmn')));
 
 
           it('should keep existing value', inject(function(elementRegistry) {
@@ -4376,7 +4376,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('Dropdown default value', function() {
 
-      beforeEach(bootstrap(require('./task.bpmn').default));
+      beforeEach(bootstrap(require('./task.bpmn')));
 
       const choices = [
         { name: 'Low', value: 'low' },
@@ -4458,7 +4458,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('bpmn:Message#property', function() {
 
-        beforeEach(bootstrap(require('../fixtures/condition-message.bpmn').default));
+        beforeEach(bootstrap(require('../fixtures/condition-message.bpmn')));
 
         const template = require('../fixtures/condition-message.json')[0];
 
@@ -4491,7 +4491,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('bpmn:Message#zeebe:subscription#property', function() {
 
-        beforeEach(bootstrap(require('../fixtures/condition-message.bpmn').default));
+        beforeEach(bootstrap(require('../fixtures/condition-message.bpmn')));
 
         const template = require('../fixtures/condition-message.json')[1];
 
@@ -4525,7 +4525,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('bpmn:Signal#property', function() {
 
-        beforeEach(bootstrap(require('../fixtures/condition-signal.bpmn').default));
+        beforeEach(bootstrap(require('../fixtures/condition-signal.bpmn')));
 
         const template = require('../fixtures/condition-signal.json')[0];
 
@@ -4558,7 +4558,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('chained conditional properties', function() {
 
-        beforeEach(bootstrap(require('../fixtures/condition.bpmn').default));
+        beforeEach(bootstrap(require('../fixtures/condition.bpmn')));
 
         const chainedConditionsSimpleTemplate = require('../fixtures/condition-chained.json');
         const chainedConditionsComplexTemplate = require('../behavior/ConditionalBehavior.condition-chained.json');
@@ -4661,7 +4661,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('user input', function() {
 
-        beforeEach(bootstrap(require('../fixtures/condition.bpmn').default));
+        beforeEach(bootstrap(require('../fixtures/condition.bpmn')));
 
         const dependentDropdownsTemplate = require('../behavior/ConditionalBehavior.dependent-dropdowns.json');
 
@@ -4701,7 +4701,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('number', function() {
 
-        beforeEach(bootstrap(require('../fixtures/condition.bpmn').default));
+        beforeEach(bootstrap(require('../fixtures/condition.bpmn')));
 
         const numberTemplate = require('../fixtures/condition-number.json');
 
@@ -4777,7 +4777,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('boolean', function() {
 
-        beforeEach(bootstrap(require('../fixtures/condition.bpmn').default));
+        beforeEach(bootstrap(require('../fixtures/condition.bpmn')));
 
         const booleanTemplate = require('../fixtures/condition-boolean.json');
 
@@ -4857,7 +4857,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('isEmpty', function() {
 
-        beforeEach(bootstrap(require('../fixtures/condition.bpmn').default));
+        beforeEach(bootstrap(require('../fixtures/condition.bpmn')));
 
         const isEmptyTemplate = require('../fixtures/condition-is-empty.json');
 
@@ -5030,7 +5030,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe:modelerTemplate and zeebe:modelerTemplateVersion', function() {
 
-      beforeEach(bootstrap(require('./task-template.bpmn').default));
+      beforeEach(bootstrap(require('./task-template.bpmn')));
 
       const newTemplate = require('./task-template-2.json');
 
@@ -5052,7 +5052,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe:modelerTemplateIcon', function() {
 
-      beforeEach(bootstrap(require('./icon-template.bpmn').default));
+      beforeEach(bootstrap(require('./icon-template.bpmn')));
 
       const newTemplate = require('./icon-template-2.json');
 
@@ -5094,7 +5094,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('update name', function() {
 
-        beforeEach(bootstrap(require('./task.bpmn').default));
+        beforeEach(bootstrap(require('./task.bpmn')));
 
 
         it('property changed', inject(function(elementRegistry) {
@@ -5243,7 +5243,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe:taskDefinition', function() {
 
-      beforeEach(bootstrap(require('./task.bpmn').default));
+      beforeEach(bootstrap(require('./task.bpmn')));
 
 
       it('property changed', inject(function(elementRegistry) {
@@ -5376,7 +5376,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe:Input and zeebe:Output', function() {
 
-      beforeEach(bootstrap(require('./task.bpmn').default));
+      beforeEach(bootstrap(require('./task.bpmn')));
 
 
       it('property changed', inject(function(elementRegistry) {
@@ -5696,7 +5696,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       describe('with visible outputs (entriesVisible.outputs === true)', function() {
 
-        beforeEach(bootstrap(require('./user-defined-outputs.bpmn').default));
+        beforeEach(bootstrap(require('./user-defined-outputs.bpmn')));
 
 
         it('should preserve user-defined outputs on apply', inject(function(elementRegistry) {
@@ -5770,7 +5770,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('optional - zeebe:Input and zeebe:Output', function() {
 
-      beforeEach(bootstrap(require('./task.bpmn').default));
+      beforeEach(bootstrap(require('./task.bpmn')));
 
 
       it('should create - optional -> non optional (no value)', inject(function(elementRegistry) {
@@ -6349,7 +6349,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe:Header', function() {
 
-      beforeEach(bootstrap(require('./task.bpmn').default));
+      beforeEach(bootstrap(require('./task.bpmn')));
 
 
       it('property changed', inject(function(elementRegistry) {
@@ -6589,7 +6589,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
       const oldTemplate = require('./task-template-elementType-1.json');
       const newTemplate = require('./task-template-elementType-2.json');
 
-      beforeEach(bootstrap(require('./task.bpmn').default, [ oldTemplate, newTemplate ]));
+      beforeEach(bootstrap(require('./task.bpmn'), [ oldTemplate, newTemplate ]));
 
 
       it('execute', inject(function(elementRegistry) {
@@ -6650,7 +6650,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe:Property', function() {
 
-      beforeEach(bootstrap(require('./zeebe-properties.bpmn').default));
+      beforeEach(bootstrap(require('./zeebe-properties.bpmn')));
 
 
       it('property changed', inject(function(elementRegistry) {
@@ -6887,7 +6887,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('optional - zeebe:Property', function() {
 
-      beforeEach(bootstrap(require('./task.bpmn').default));
+      beforeEach(bootstrap(require('./task.bpmn')));
 
 
       it('should create - optional -> non optional (value)', inject(function(elementRegistry) {
@@ -7242,7 +7242,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe:adHoc', function() {
 
-      beforeEach(bootstrap(require('./ad-hoc.bpmn').default));
+      beforeEach(bootstrap(require('./ad-hoc.bpmn')));
 
 
       it('property changed', inject(function(elementRegistry) {
@@ -7394,7 +7394,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe:agentDefinition', function() {
 
-      beforeEach(bootstrap(require('./agent-definition.bpmn').default));
+      beforeEach(bootstrap(require('./agent-definition.bpmn')));
 
       const newTemplate = require('./agent-definition.json');
 
@@ -7591,7 +7591,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe:LinkedResource', function() {
 
-      beforeEach(bootstrap(require('./linked-resource.bpmn').default));
+      beforeEach(bootstrap(require('./linked-resource.bpmn')));
 
 
       it('property changed', inject(function(elementRegistry) {
@@ -7817,7 +7817,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update bpmn:Message', function() {
 
-      beforeEach(bootstrap(require('./event.bpmn').default));
+      beforeEach(bootstrap(require('./event.bpmn')));
 
 
       it('should update zeebe:modelerTemplate', inject(function(elementRegistry) {
@@ -7843,7 +7843,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe:CalledDecision', function() {
 
-      beforeEach(bootstrap(require('./business-rule-tasks.bpmn').default));
+      beforeEach(bootstrap(require('./business-rule-tasks.bpmn')));
 
 
       it('property changed', inject(function(elementRegistry) {
@@ -7963,7 +7963,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe:script', function() {
 
-      beforeEach(bootstrap(require('./task.bpmn').default));
+      beforeEach(bootstrap(require('./task.bpmn')));
 
 
       it('property changed', inject(function(elementRegistry) {
@@ -8112,7 +8112,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe:FormDefinition', function() {
 
-      beforeEach(bootstrap(require('./form-definition.bpmn').default));
+      beforeEach(bootstrap(require('./form-definition.bpmn')));
 
 
       it('property changed', inject(function(elementRegistry) {
@@ -8205,7 +8205,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe:AssignmentDefinition', function() {
 
-      beforeEach(bootstrap(require('./assignment-definition.bpmn').default));
+      beforeEach(bootstrap(require('./assignment-definition.bpmn')));
 
 
       it('property changed', inject(function(elementRegistry) {
@@ -8297,7 +8297,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe:PriorityDefinition', function() {
 
-      beforeEach(bootstrap(require('./priority-definition.bpmn').default));
+      beforeEach(bootstrap(require('./priority-definition.bpmn')));
 
 
       it('property changed', inject(function(elementRegistry) {
@@ -8389,7 +8389,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe:JobPriorityDefinition', function() {
 
-      beforeEach(bootstrap(require('./job-priority-definition.bpmn').default));
+      beforeEach(bootstrap(require('./job-priority-definition.bpmn')));
 
 
       it('property changed', inject(function(elementRegistry) {
@@ -8481,7 +8481,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe:TaskSchedule', function() {
 
-      beforeEach(bootstrap(require('./task-schedule.bpmn').default));
+      beforeEach(bootstrap(require('./task-schedule.bpmn')));
 
 
       it('property changed', inject(function(elementRegistry) {
@@ -8603,7 +8603,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update bpmn:TimerEventDefinition#property', function() {
 
-      beforeEach(bootstrap(require('./timer-event.bpmn').default));
+      beforeEach(bootstrap(require('./timer-event.bpmn')));
 
 
       it('property changed', inject(function(elementRegistry) {
@@ -8785,7 +8785,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update bpmn:ConditionalEventDefinition#property', function() {
 
-      beforeEach(bootstrap(require('./conditional-event.bpmn').default));
+      beforeEach(bootstrap(require('./conditional-event.bpmn')));
 
 
       it('property changed', inject(function(elementRegistry) {
@@ -8877,7 +8877,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update bpmn:ConditionalEventDefinition#zeebe:conditionalFilter#property', function() {
 
-      beforeEach(bootstrap(require('./conditional-event.bpmn').default));
+      beforeEach(bootstrap(require('./conditional-event.bpmn')));
 
 
       it('property changed', inject(function(elementRegistry) {
@@ -8975,7 +8975,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('conditions', function() {
 
-      beforeEach(bootstrap(require('../fixtures/condition.bpmn').default));
+      beforeEach(bootstrap(require('../fixtures/condition.bpmn')));
 
       const updateTemplates = require('../fixtures/condition-update.json');
       const dependentDropdownsTemplate = require('../behavior/ConditionalBehavior.dependent-dropdowns.json');
@@ -9178,7 +9178,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('should not remove properties', function() {
 
-      beforeEach(bootstrap(require('./task-template.bpmn').default));
+      beforeEach(bootstrap(require('./task-template.bpmn')));
 
 
       it('execute', inject(function(elementRegistry) {
@@ -9237,7 +9237,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('should remove template icon', function() {
 
-      beforeEach(bootstrap(require('./icon-template.bpmn').default));
+      beforeEach(bootstrap(require('./icon-template.bpmn')));
 
 
       it('execute', inject(function(elementRegistry) {
@@ -9296,7 +9296,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('conditions', function() {
 
-      beforeEach(bootstrap(require('../fixtures/condition.bpmn').default));
+      beforeEach(bootstrap(require('../fixtures/condition.bpmn')));
 
 
       it('should apply template, not adding conditional properties', inject(function(elementRegistry) {
@@ -9402,7 +9402,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe execution listeners', function() {
 
-      beforeEach(bootstrap(require('./listeners-existing.bpmn').default));
+      beforeEach(bootstrap(require('./listeners-existing.bpmn')));
 
 
       it('should replace existing execution listeners from template', inject(function(elementRegistry) {
@@ -9607,7 +9607,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
     describe('update zeebe task listeners', function() {
 
-      beforeEach(bootstrap(require('./listeners-existing.bpmn').default));
+      beforeEach(bootstrap(require('./listeners-existing.bpmn')));
 
 
       it('should replace existing task listeners from template', inject(function(elementRegistry) {
@@ -9759,7 +9759,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
   describe('apply preset', function() {
 
-    beforeEach(bootstrap(require('./task.bpmn').default));
+    beforeEach(bootstrap(require('./task.bpmn')));
 
     const newTemplate = require('./preset-template.json');
 

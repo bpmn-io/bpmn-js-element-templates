@@ -40,7 +40,7 @@ describe('cloud-element-templates/cmd - default element templates', function() {
     container = TestContainer.get(this);
   });
 
-  const diagramXML = require('./default-templates.bpmn').default;
+  const diagramXML = require('./default-templates.bpmn');
 
   const elementTemplates = require('./default-templates');
 
