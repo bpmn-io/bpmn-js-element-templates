@@ -541,7 +541,7 @@ describe('<BpmnPropertiesPanelRenderer>', function() {
   (singleStart === 'cloud-templates' ? it.only : it)('should import simple process (cloud-templates)', async function() {
 
     // given
-    const diagramXml = require('test/spec/cloud-element-templates/fixtures/complex.bpmn').default;
+    const diagramXml = require('test/spec/cloud-element-templates/fixtures/complex.bpmn');
 
     const elementTemplateContext = require.context('test/spec/cloud-element-templates/fixtures', false, /\.json$/);
 
@@ -595,7 +595,7 @@ describe('<BpmnPropertiesPanelRenderer>', function() {
   (singleStart === 'templates' ? it.only : it)('should import simple process (templates)', async function() {
 
     // given
-    const diagramXml = require('test/spec/element-templates/fixtures/complex.bpmn').default;
+    const diagramXml = require('test/spec/element-templates/fixtures/complex.bpmn');
 
     const elementTemplateContext = require.context('test/spec/element-templates/fixtures', false, /\.json$/);
 

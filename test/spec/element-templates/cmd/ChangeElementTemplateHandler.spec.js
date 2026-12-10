@@ -71,7 +71,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
     describe('update camunda:modelerTemplate and camunda:modelerTemplateVersion', function() {
 
-      beforeEach(bootstrap(require('./task.bpmn').default));
+      beforeEach(bootstrap(require('./task.bpmn')));
 
       const newTemplate = require('./task-template-1.json');
 
@@ -126,7 +126,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       describe('update bpmn:conditionExpression', function() {
 
-        beforeEach(bootstrap(require('./sequence-flow.bpmn').default));
+        beforeEach(bootstrap(require('./sequence-flow.bpmn')));
 
         var newTemplate = require('./sequence-flow-template-1.json');
 
@@ -200,7 +200,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       describe('update camunda:asyncBefore', function() {
 
-        beforeEach(bootstrap(require('./task.bpmn').default));
+        beforeEach(bootstrap(require('./task.bpmn')));
 
         var newTemplate = require('./task-template-1.json');
 
@@ -269,7 +269,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       describe('update camunda:expression ', function() {
 
-        beforeEach(bootstrap(require('./service-task.bpmn').default));
+        beforeEach(bootstrap(require('./service-task.bpmn')));
 
         var newTemplate = require('./service-task-template-1.json');
 
@@ -346,7 +346,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       describe('camunda:ExecutionListener specified', function() {
 
-        beforeEach(bootstrap(require('./task.bpmn').default));
+        beforeEach(bootstrap(require('./task.bpmn')));
 
         var newTemplate = require('./task-template-1.json');
 
@@ -429,7 +429,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       describe('camunda:ExecutionListener not specified', function() {
 
-        beforeEach(bootstrap(require('./task-execution-listener.bpmn').default));
+        beforeEach(bootstrap(require('./task-execution-listener.bpmn')));
 
         var newTemplate = require('./task-template-no-properties.json');
 
@@ -466,7 +466,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       describe('camunda:Field specified', function() {
 
-        beforeEach(bootstrap(require('./service-task.bpmn').default));
+        beforeEach(bootstrap(require('./service-task.bpmn')));
 
         var newTemplate = require('./service-task-template-1.json');
 
@@ -555,7 +555,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       describe('camunda:Field not specified', function() {
 
-        beforeEach(bootstrap(require('./service-task-field.bpmn').default));
+        beforeEach(bootstrap(require('./service-task-field.bpmn')));
 
         var newTemplate = require('./service-task-template-no-properties.json');
 
@@ -597,7 +597,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       describe('camunda:In and camunda:Out specified', function() {
 
-        beforeEach(bootstrap(require('./call-activity.bpmn').default));
+        beforeEach(bootstrap(require('./call-activity.bpmn')));
 
         var newTemplate = require('./call-activity-template-1.json');
 
@@ -798,7 +798,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       describe('camunda:In and camunda:Out not specified', function() {
 
-        beforeEach(bootstrap(require('./call-activity-ins-and-outs.bpmn').default));
+        beforeEach(bootstrap(require('./call-activity-ins-and-outs.bpmn')));
 
         var newTemplate = require('./call-activity-template-no-properties.json');
 
@@ -840,7 +840,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       describe('camunda:Input and camunda:Output specified', function() {
 
-        beforeEach(bootstrap(require('./task.bpmn').default));
+        beforeEach(bootstrap(require('./task.bpmn')));
 
         var newTemplate = require('./task-template-1.json');
 
@@ -977,7 +977,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       describe('camunda:Input and camunda:Output not specified', function() {
 
-        beforeEach(bootstrap(require('./task-input-output.bpmn').default));
+        beforeEach(bootstrap(require('./task-input-output.bpmn')));
 
         var newTemplate = require('./task-template-no-properties.json');
 
@@ -1025,7 +1025,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       describe('camunda:Property specified', function() {
 
-        beforeEach(bootstrap(require('./task.bpmn').default));
+        beforeEach(bootstrap(require('./task.bpmn')));
 
         var newTemplate = require('./task-template-1.json');
 
@@ -1100,7 +1100,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       describe('camunda:Property not specified', function() {
 
-        beforeEach(bootstrap(require('./task-property.bpmn').default));
+        beforeEach(bootstrap(require('./task-property.bpmn')));
 
         var newTemplate = require('./task-template-no-properties.json');
 
@@ -1135,7 +1135,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       describe('camunda:ErrorEventDefinition specified', function() {
 
-        beforeEach(bootstrap(require('./service-task.bpmn').default));
+        beforeEach(bootstrap(require('./service-task.bpmn')));
 
         var newTemplate = require('./error-template-1.json');
 
@@ -1211,7 +1211,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       describe('camunda:ErrorEventDefinition not specified', function() {
 
-        beforeEach(bootstrap(require('./service-task-error.bpmn').default));
+        beforeEach(bootstrap(require('./service-task-error.bpmn')));
 
         var newTemplate = require('./task-template-no-properties.json');
 
@@ -1246,7 +1246,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       const newTemplate = require('./task-template-elementType-1.json');
 
-      beforeEach(bootstrap(require('./task.bpmn').default));
+      beforeEach(bootstrap(require('./task.bpmn')));
 
 
       it('execute', inject(function(elementRegistry) {
@@ -1310,7 +1310,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
         describe('camunda:Connector specified (legacy)', function() {
 
-          beforeEach(bootstrap(require('./service-task.bpmn').default));
+          beforeEach(bootstrap(require('./service-task.bpmn')));
 
           var newTemplate = require('./service-task-template-1.json');
 
@@ -1409,7 +1409,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
         describe('camunda:Connector specified', function() {
 
-          beforeEach(bootstrap(require('./service-task.bpmn').default));
+          beforeEach(bootstrap(require('./service-task.bpmn')));
 
           var newTemplate = require('./service-task-connector-template-1.json');
 
@@ -1508,7 +1508,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
         describe('camunda:Connector not specified', function() {
 
-          beforeEach(bootstrap(require('./service-task-connector.bpmn').default));
+          beforeEach(bootstrap(require('./service-task-connector.bpmn')));
 
           var newTemplate = require('./service-task-template-no-properties.json');
 
@@ -1555,7 +1555,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
         describe('bpmn:Error specified', function() {
 
-          beforeEach(bootstrap(require('./service-task.bpmn').default));
+          beforeEach(bootstrap(require('./service-task.bpmn')));
 
           var newTemplate = require('./error-template-1.json');
 
@@ -1633,7 +1633,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
         describe('bpmn:Error not specified', function() {
 
-          beforeEach(bootstrap(require('./service-task-error.bpmn').default));
+          beforeEach(bootstrap(require('./service-task-error.bpmn')));
 
           var newTemplate = require('./service-task-template-no-properties.json');
 
@@ -1670,7 +1670,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
     describe('update camunda:modelerTemplate and camunda:modelerTemplateVersion', function() {
 
-      beforeEach(bootstrap(require('./task-template.bpmn').default));
+      beforeEach(bootstrap(require('./task-template.bpmn')));
 
       var newTemplate = require('./task-template-2.json');
 
@@ -1694,7 +1694,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       describe('update bpmn:conditionExpression', function() {
 
-        beforeEach(bootstrap(require('./sequence-flow.bpmn').default));
+        beforeEach(bootstrap(require('./sequence-flow.bpmn')));
 
 
         it('property changed', inject(function(elementRegistry) {
@@ -1786,7 +1786,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       describe('update camunda:asyncBefore', function() {
 
-        beforeEach(bootstrap(require('./task.bpmn').default));
+        beforeEach(bootstrap(require('./task.bpmn')));
 
 
         it('property changed', inject(function(elementRegistry) {
@@ -1863,7 +1863,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       describe('update camunda:expression', function() {
 
-        beforeEach(bootstrap(require('./service-task.bpmn').default));
+        beforeEach(bootstrap(require('./service-task.bpmn')));
 
 
         it('property changed', inject(function(elementRegistry) {
@@ -1940,7 +1940,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       describe('complex', function() {
 
-        beforeEach(bootstrap(require('./service-task.bpmn').default));
+        beforeEach(bootstrap(require('./service-task.bpmn')));
 
 
         it('remove old properties', inject(function(elementRegistry) {
@@ -1986,7 +1986,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
     describe('update camunda:ExecutionListener', function() {
 
-      beforeEach(bootstrap(require('./task.bpmn').default));
+      beforeEach(bootstrap(require('./task.bpmn')));
 
 
       // We assume that execution listeners cannot be edited through the properties panel and
@@ -2039,7 +2039,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
     describe('update camunda:Field', function() {
 
-      beforeEach(bootstrap(require('./service-task.bpmn').default));
+      beforeEach(bootstrap(require('./service-task.bpmn')));
 
 
       it('property changed', inject(function(elementRegistry) {
@@ -2254,7 +2254,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
     describe('update camunda:In and camunda:Out', function() {
 
-      beforeEach(bootstrap(require('./call-activity.bpmn').default));
+      beforeEach(bootstrap(require('./call-activity.bpmn')));
 
 
       describe('bpmn:CallActivity', function() {
@@ -2509,7 +2509,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
     describe('update camunda:InputParameter and camunda:OutputParameter', function() {
 
-      beforeEach(bootstrap(require('./task.bpmn').default));
+      beforeEach(bootstrap(require('./task.bpmn')));
 
 
       it('property changed', inject(function(elementRegistry) {
@@ -2865,7 +2865,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
     describe('update camunda:Property', function() {
 
-      beforeEach(bootstrap(require('./task.bpmn').default));
+      beforeEach(bootstrap(require('./task.bpmn')));
 
 
       it('property changed', inject(function(elementRegistry) {
@@ -3053,7 +3053,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
     describe('update camunda:ErrorEventDefinition', function() {
 
-      beforeEach(bootstrap(require('./service-task.bpmn').default));
+      beforeEach(bootstrap(require('./service-task.bpmn')));
 
 
       it('property changed', inject(function(elementRegistry) {
@@ -3511,7 +3511,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       describe('camunda:Connector (legacy)', function() {
 
-        beforeEach(bootstrap(require('./service-task.bpmn').default));
+        beforeEach(bootstrap(require('./service-task.bpmn')));
 
 
         it('properties changed', inject(function(elementRegistry) {
@@ -3690,7 +3690,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       describe('camunda:Connector', function() {
 
-        beforeEach(bootstrap(require('./service-task.bpmn').default));
+        beforeEach(bootstrap(require('./service-task.bpmn')));
 
 
         it('properties changed', inject(function(elementRegistry) {
@@ -3853,7 +3853,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       describe('bpmn:Error', function() {
 
-        beforeEach(bootstrap(require('./service-task.bpmn').default));
+        beforeEach(bootstrap(require('./service-task.bpmn')));
 
 
         it('properties changed', inject(function(elementRegistry) {
@@ -4334,7 +4334,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
       const oldTemplate = require('./task-template-elementType-1.json');
       const newTemplate = require('./task-template-elementType-2.json');
 
-      beforeEach(bootstrap(require('./task.bpmn').default));
+      beforeEach(bootstrap(require('./task.bpmn')));
 
 
       it('execute', inject(function(elementRegistry) {
@@ -4399,7 +4399,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
     describe('should not remove properties', function() {
 
-      beforeEach(bootstrap(require('./task-template.bpmn').default));
+      beforeEach(bootstrap(require('./task-template.bpmn')));
 
 
       it('execute', inject(function(elementRegistry) {
@@ -4467,7 +4467,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
   describe('_getOrCreateExtensionElements', function() {
 
-    beforeEach(bootstrap(require('./task.bpmn').default));
+    beforeEach(bootstrap(require('./task.bpmn')));
 
     var newTemplate = require('./task-template-1.json');
 

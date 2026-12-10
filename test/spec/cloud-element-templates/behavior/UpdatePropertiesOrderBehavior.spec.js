@@ -55,7 +55,7 @@ describe('provider/cloud-element-templates - UpdatePropertiesOrderBehavior', fun
   describe('should preserve definition order on update', function() {
 
     const elementTemplates = require('./UpdatePropertiesOrderBehavior.template.json');
-    const diagramXML = require('./UpdatePropertiesOrderBehavior.bpmn').default;
+    const diagramXML = require('./UpdatePropertiesOrderBehavior.bpmn');
 
     beforeEach(bootstrapModeler(diagramXML, {
       container: modelerContainer,
@@ -411,7 +411,7 @@ describe('provider/cloud-element-templates - UpdatePropertiesOrderBehavior', fun
   describe('should correct definition order on update', function() {
 
     const elementTemplates = require('./UpdatePropertiesOrderBehavior.template.json');
-    const diagramXML = require('./UpdatePropertiesOrderBehavior.wrong-order.bpmn').default;
+    const diagramXML = require('./UpdatePropertiesOrderBehavior.wrong-order.bpmn');
 
     beforeEach(bootstrapModeler(diagramXML, {
       container: modelerContainer,
