@@ -30,6 +30,7 @@ import messageTemplates from './ElementTemplates.message-templates.json';
 import enginesTemplates from './ElementTemplates.engines-templates.json';
 import completionConditionTemplates from './fixtures/completion-condition.json';
 import updatePathTemplates from './fixtures/update-paths.json';
+import configurationReferenceTemplates from './fixtures/configuration-references.json';
 
 import templates from './fixtures/simple';
 import falsyVersionTemplate from './fixtures/falsy-version';
@@ -722,6 +723,192 @@ describe('provider/cloud-element-templates - ElementTemplates', function() {
       // then
       expect(details).to.eql({ changes: [] });
     }));
+
+  });
+
+
+  describe('getConfigurationReferences', function() {
+
+    beforeEach(inject(function(elementTemplates) {
+      elementTemplates.set(configurationReferenceTemplates);
+    }));
+
+
+    it('should return reference', inject(function(elementRegistry, elementTemplates) {
+
+      // given
+      const element = elementRegistry.get('ConfigurationReferenceTask');
+
+      // when
+      const references = elementTemplates.getConfigurationReferences(element);
+
+      // then
+      expect(references).to.eql([
+        {
+          property: getTemplateProperty(elementTemplates, element, 'connection'),
+          name: 'productionConnection',
+          path: [ 'extensionElements', 'values', 0, 'inputParameters', 0, 'source' ]
+        }
+      ]);
+
+      expect(references[0].property).to.equal(getTemplateProperty(elementTemplates, element, 'connection'));
+    }));
+
+
+    it('should return references in template order', inject(function(elementRegistry, elementTemplates) {
+
+      // given
+      const element = elementRegistry.get('MultipleConfigurationReferencesTask');
+
+      // when
+      const references = elementTemplates.getConfigurationReferences(element);
+
+      // then
+      expect(references).to.eql([
+        {
+          property: getTemplateProperty(elementTemplates, element, 'sourceConnection'),
+          name: 'stagingConnection',
+          path: [ 'extensionElements', 'values', 0, 'inputParameters', 0, 'source' ]
+        },
+        {
+          property: getTemplateProperty(elementTemplates, element, 'targetConnection'),
+          name: 'productionConnection',
+          path: [ 'extensionElements', 'values', 1, 'properties', 0, 'value' ]
+        }
+      ]);
+    }));
+
+
+    it('should return nothing without value', inject(function(elementRegistry, elementTemplates) {
+
+      // given
+      const element = elementRegistry.get('NoConfigurationValueTask');
+
+      // when
+      const references = elementTemplates.getConfigurationReferences(element);
+
+      // then
+      expect(references).to.be.empty;
+    }));
+
+
+    it('should return nothing for empty value', inject(function(elementRegistry, elementTemplates) {
+
+      // given
+      const element = elementRegistry.get('EmptyConfigurationValueTask');
+
+      // when
+      const references = elementTemplates.getConfigurationReferences(element);
+
+      // then
+      expect(references).to.be.empty;
+    }));
+
+
+    [
+      [ 'plain value', 'PlainConfigurationValueTask' ],
+      [ 'other expression', 'ExpressionConfigurationValueTask' ],
+      [ 'reference without name', 'PrefixConfigurationValueTask' ]
+    ].forEach(function([ description, id ]) {
+
+      it(`should return nothing for ${ description }`, inject(function(elementRegistry, elementTemplates) {
+
+        // given
+        const element = elementRegistry.get(id);
+
+        // when
+        const references = elementTemplates.getConfigurationReferences(element);
+
+        // then
+        expect(references).to.be.empty;
+      }));
+
+    });
+
+
+    it('should return nothing for template without configuration', inject(function(elementRegistry, elementTemplates) {
+
+      // given
+      const element = elementRegistry.get('NoConfigurationPropertiesTask');
+
+      // when
+      const references = elementTemplates.getConfigurationReferences(element);
+
+      // then
+      expect(references).to.be.empty;
+    }));
+
+
+    it('should return nothing for element without template', inject(function(elementRegistry, elementTemplates) {
+
+      // given
+      const element = elementRegistry.get('Task_3');
+
+      // when
+      const references = elementTemplates.getConfigurationReferences(element);
+
+      // then
+      expect(references).to.be.empty;
+    }));
+
+
+    describe('active state', function() {
+
+      // OAuth and API key connections share the <authentication> input,
+      // the chosen authentication type activates one of them
+
+      it('should return active property', inject(function(elementRegistry, elementTemplates) {
+
+        // given
+        const element = elementRegistry.get('ApiKeyConfigurationReferenceTask');
+
+        // when
+        const references = elementTemplates.getConfigurationReferences(element);
+
+        // then
+        expect(references).to.eql([
+          {
+            property: getTemplateProperty(elementTemplates, element, 'apiKeyConnection'),
+            name: 'productionApiKey',
+            path: [ 'extensionElements', 'values', 0, 'inputParameters', 1, 'source' ]
+          }
+        ]);
+      }));
+
+
+      it('should return other active property', inject(function(elementRegistry, elementTemplates) {
+
+        // given
+        const element = elementRegistry.get('OAuthConfigurationReferenceTask');
+
+        // when
+        const references = elementTemplates.getConfigurationReferences(element);
+
+        // then
+        expect(references).to.eql([
+          {
+            property: getTemplateProperty(elementTemplates, element, 'oauthConnection'),
+            name: 'productionOAuth',
+            path: [ 'extensionElements', 'values', 0, 'inputParameters', 1, 'source' ]
+          }
+        ]);
+      }));
+
+
+      it('should not return inactive property', inject(function(elementRegistry, elementTemplates) {
+
+        // given
+        // a reference is left over, but no authentication is chosen
+        const element = elementRegistry.get('InactiveConfigurationReferenceTask');
+
+        // when
+        const references = elementTemplates.getConfigurationReferences(element);
+
+        // then
+        expect(references).to.be.empty;
+      }));
+
+    });
 
   });
 
@@ -2858,6 +3045,10 @@ describe('provider/cloud-element-templates - ElementTemplates - integration', fu
 
 // helpers //////////////////////
 
+function getTemplateProperty(elementTemplates, element, id) {
+  return elementTemplates.get(element).properties.find(property => property.id === id);
+}
+
 function expectTemplates(templates, expected) {
 
   expect(templates).to.exist;
@@ -2883,3 +3074,4 @@ function expectInputs(element, expected) {
     expect(input, `<${source}> -> <${target}> binding`).to.exist;
   });
 }
+

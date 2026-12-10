@@ -12,8 +12,11 @@ import {
 } from './Helper';
 
 import {
+  applyConditions,
   isConditionMet as isConditionMetUtil
 } from './util/conditionUtil';
+
+import { getBindingPath } from './util/bindingPath';
 
 import {
   shouldCastToFeel,
@@ -27,6 +30,8 @@ import {
 } from './util/propertyUtil';
 
 import { default as DefaultElementTemplates } from '../element-templates/ElementTemplates';
+
+import { getConfigurationName } from './util/configurationUtil';
 
 import { isTimerTemplateApplicable } from './util/timerUtil';
 
@@ -274,6 +279,40 @@ export default class ElementTemplates extends DefaultElementTemplates {
     const element = this._templateElementFactory.create(template, options);
 
     return element;
+  }
+
+  /**
+   * Get the configurations an element uses: one entry per reference from an
+   * active `Configuration` property, with that property, the configuration's
+   * name and the path to the reference, relative from the elements business
+   * object.
+   *
+   * Paths are a snapshot from the current model state, re-read them once
+   * the model changed.
+   *
+   * @param {Element} element
+   *
+   * @return { {
+   *   property: Object,
+   *   name: string,
+   *   path: (string|number)[]
+   * }[] }
+   */
+  getConfigurationReferences(element) {
+    const template = this.get(element);
+
+    if (!template) {
+      return [];
+    }
+
+    return applyConditions(element, template).properties
+      .filter(property => property.type === 'Configuration' && property.binding)
+      .map(property => ({
+        property,
+        name: getConfigurationName(this.getPropertyValue(element, property)),
+        path: getBindingPath(element, property.binding)
+      }))
+      .filter(({ name, path }) => name && path);
   }
 
   /**

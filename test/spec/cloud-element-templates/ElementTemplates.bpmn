@@ -19,6 +19,94 @@
     <bpmn:serviceTask id="LegacyTemplateTask" zeebe:modelerTemplate="example.legacy" zeebe:modelerTemplateVersion="1" />
     <bpmn:serviceTask id="OtherTemplateTask" zeebe:modelerTemplate="example.other" zeebe:modelerTemplateVersion="1" />
     <bpmn:serviceTask id="TargetTemplateTask" zeebe:modelerTemplate="example.target" zeebe:modelerTemplateVersion="1" />
+    <bpmn:serviceTask id="ConfigurationReferenceTask" zeebe:modelerTemplate="example.com.send-message">
+      <bpmn:extensionElements>
+        <zeebe:ioMapping>
+          <zeebe:input source="=camunda.vars.env.productionConnection" target="connection" />
+          <zeebe:input source="operations" target="recipient" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="NoConfigurationValueTask" zeebe:modelerTemplate="example.com.send-message">
+      <bpmn:extensionElements>
+        <zeebe:ioMapping>
+          <zeebe:input source="operations" target="recipient" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="EmptyConfigurationValueTask" zeebe:modelerTemplate="example.com.send-message">
+      <bpmn:extensionElements>
+        <zeebe:ioMapping>
+          <zeebe:input target="connection" />
+          <zeebe:input source="operations" target="recipient" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="PlainConfigurationValueTask" zeebe:modelerTemplate="example.com.send-message">
+      <bpmn:extensionElements>
+        <zeebe:ioMapping>
+          <zeebe:input source="productionConnection" target="connection" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ExpressionConfigurationValueTask" zeebe:modelerTemplate="example.com.send-message">
+      <bpmn:extensionElements>
+        <zeebe:ioMapping>
+          <zeebe:input source="=connection" target="connection" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="PrefixConfigurationValueTask" zeebe:modelerTemplate="example.com.send-message">
+      <bpmn:extensionElements>
+        <zeebe:ioMapping>
+          <zeebe:input source="=camunda.vars.env." target="connection" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="MultipleConfigurationReferencesTask" zeebe:modelerTemplate="example.com.copy-records">
+      <bpmn:extensionElements>
+        <zeebe:ioMapping>
+          <zeebe:input source="=camunda.vars.env.stagingConnection" target="sourceConnection" />
+        </zeebe:ioMapping>
+        <zeebe:properties>
+          <zeebe:property name="targetConnection" value="=camunda.vars.env.productionConnection" />
+        </zeebe:properties>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ApiKeyConfigurationReferenceTask" zeebe:modelerTemplate="example.com.rest-call">
+      <bpmn:extensionElements>
+        <zeebe:ioMapping>
+          <zeebe:input source="apiKey" target="authType" />
+          <zeebe:input source="=camunda.vars.env.productionApiKey" target="authentication" />
+          <zeebe:input source="https://api.example.com" target="url" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="OAuthConfigurationReferenceTask" zeebe:modelerTemplate="example.com.rest-call">
+      <bpmn:extensionElements>
+        <zeebe:ioMapping>
+          <zeebe:input source="oauth" target="authType" />
+          <zeebe:input source="=camunda.vars.env.productionOAuth" target="authentication" />
+          <zeebe:input source="https://api.example.com" target="url" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="InactiveConfigurationReferenceTask" zeebe:modelerTemplate="example.com.rest-call">
+      <bpmn:extensionElements>
+        <zeebe:ioMapping>
+          <zeebe:input source="none" target="authType" />
+          <zeebe:input source="=camunda.vars.env.productionApiKey" target="authentication" />
+          <zeebe:input source="https://api.example.com" target="url" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="NoConfigurationPropertiesTask" zeebe:modelerTemplate="example.com.notify">
+      <bpmn:extensionElements>
+        <zeebe:ioMapping>
+          <zeebe:input source="operations" target="recipient" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
     <bpmn:serviceTask id="ConfiguredTask">
       <bpmn:extensionElements>
         <zeebe:taskDefinition type="taskType" retries="5" />
@@ -187,6 +275,39 @@
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TargetTemplateTask_di" bpmnElement="TargetTemplateTask">
         <dc:Bounds x="440" y="840" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ConfigurationReferenceTask_di" bpmnElement="ConfigurationReferenceTask">
+        <dc:Bounds x="160" y="980" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NoConfigurationValueTask_di" bpmnElement="NoConfigurationValueTask">
+        <dc:Bounds x="300" y="980" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EmptyConfigurationValueTask_di" bpmnElement="EmptyConfigurationValueTask">
+        <dc:Bounds x="440" y="980" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PlainConfigurationValueTask_di" bpmnElement="PlainConfigurationValueTask">
+        <dc:Bounds x="580" y="980" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ExpressionConfigurationValueTask_di" bpmnElement="ExpressionConfigurationValueTask">
+        <dc:Bounds x="720" y="980" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PrefixConfigurationValueTask_di" bpmnElement="PrefixConfigurationValueTask">
+        <dc:Bounds x="860" y="980" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="MultipleConfigurationReferencesTask_di" bpmnElement="MultipleConfigurationReferencesTask">
+        <dc:Bounds x="1000" y="980" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ApiKeyConfigurationReferenceTask_di" bpmnElement="ApiKeyConfigurationReferenceTask">
+        <dc:Bounds x="1140" y="980" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="InactiveConfigurationReferenceTask_di" bpmnElement="InactiveConfigurationReferenceTask">
+        <dc:Bounds x="1280" y="980" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NoConfigurationPropertiesTask_di" bpmnElement="NoConfigurationPropertiesTask">
+        <dc:Bounds x="1420" y="980" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="OAuthConfigurationReferenceTask_di" bpmnElement="OAuthConfigurationReferenceTask">
+        <dc:Bounds x="160" y="1100" width="100" height="80" />
       </bpmndi:BPMNShape>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
