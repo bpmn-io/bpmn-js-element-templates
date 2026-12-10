@@ -1748,6 +1748,117 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
   });
 
 
+  describe('configuration references integration', function() {
+
+    const template = {
+      id: 'example.com.send-message',
+      appliesTo: [ 'bpmn:ServiceTask' ],
+      properties: [ {
+        id: 'connection',
+        label: 'Connection',
+        type: 'Configuration',
+        configurationTemplate: 'example.com.connection:1',
+        binding: {
+          type: 'zeebe:input',
+          name: 'connection'
+        }
+      } ]
+    };
+
+
+    it('should show configuration error on chooser', inject(async function(
+        elementTemplates, propertiesPanel, eventBus) {
+
+      // given
+      const element = await expectSelected('RestTask_noData');
+
+      elementTemplates.set([ ...templates, template ]);
+
+      await act(() => {
+        elementTemplates.applyTemplate(element, template);
+        elementTemplates.setPropertyValue(element, template.properties[0], '=camunda.vars.env.productionConnection');
+      });
+
+      // when
+      // report a failed check of each configuration at the entry of its reference
+      const diagnostics = {};
+
+      for (const { path } of elementTemplates.getConfigurationReferences(element)) {
+        diagnostics[ propertiesPanel.getEntryId(element, path) ] = [
+          { severity: 'error', message: 'Connection failed' }
+        ];
+      }
+
+      await act(() => {
+        eventBus.fire('propertiesPanel.setDiagnostics', { diagnostics });
+      });
+
+      // then
+      expectError(findEntry('custom-entry-example.com.send-message-0', container), 'Connection failed');
+    }));
+
+  });
+
+
+  describe('configuration value', function() {
+
+    it('should not resolve an instance from a value that is not a reference', inject(
+      async function(elementTemplates, configurationInstances) {
+
+        // given
+        const element = await expectSelected('RestTask_noData');
+        const template = {
+          id: 'example.com.send-message',
+          appliesTo: [ 'bpmn:ServiceTask' ],
+          properties: [ {
+            id: 'connection',
+            label: 'Connection',
+            type: 'Configuration',
+            configurationTemplate: 'example.com.connection:1',
+            binding: {
+              type: 'zeebe:input',
+              name: 'authentication'
+            }
+          } ]
+        };
+
+        configurationInstances.setState({
+          selectableInstances: [],
+          referencedInstances: [ {
+            name: 'productionConnection',
+            metadata: {
+              kind: 'CREDENTIAL',
+              displayName: 'Production connection',
+              configurationTemplate: 'example.com.other-connection:1',
+              configurationTemplateVersion: 1
+            }
+          } ],
+          available: true
+        });
+        elementTemplates.set([ ...templates, template ]);
+
+        await act(() => {
+          elementTemplates.applyTemplate(element, template);
+        });
+
+        // when
+        // a plain value, e.g. edited in the XML, names no configuration
+        await act(() => {
+          elementTemplates.setPropertyValue(element, template.properties[0], 'productionConnection');
+        });
+
+        // then
+        const entry = findEntry('custom-entry-example.com.send-message-0', container);
+
+        expect(getConfigurationMissing(entry).textContent).to.contain('productionConnection');
+        expect(getConfigurationMissing(entry).textContent).not.to.contain('Production connection');
+        expect(getConfigurationStatus(entry).textContent).to.equal('Configuration not found');
+      }
+    ));
+
+  });
+
+
   describe('configuration constraints', function() {
 
     const template = configurationConstraintsTemplates[0];

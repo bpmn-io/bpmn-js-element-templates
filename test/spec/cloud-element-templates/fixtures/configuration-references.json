@@ -1,0 +1,165 @@
+[
+  {
+    "$schema": "https://unpkg.com/@camunda/zeebe-element-templates-json-schema/resources/schema.json",
+    "name": "Send message",
+    "id": "example.com.send-message",
+    "appliesTo": [
+      "bpmn:Task"
+    ],
+    "elementType": {
+      "value": "bpmn:ServiceTask"
+    },
+    "properties": [
+      {
+        "type": "Hidden",
+        "value": "example.com:send-message:1",
+        "binding": {
+          "type": "zeebe:taskDefinition",
+          "property": "type"
+        }
+      },
+      {
+        "id": "connection",
+        "label": "Connection",
+        "type": "Configuration",
+        "configurationTemplate": "example.com.connection:1",
+        "optional": true,
+        "binding": {
+          "type": "zeebe:input",
+          "name": "connection"
+        }
+      },
+      {
+        "id": "recipient",
+        "label": "Recipient",
+        "type": "String",
+        "binding": {
+          "type": "zeebe:input",
+          "name": "recipient"
+        }
+      }
+    ]
+  },
+  {
+    "$schema": "https://unpkg.com/@camunda/zeebe-element-templates-json-schema/resources/schema.json",
+    "name": "Copy records",
+    "id": "example.com.copy-records",
+    "appliesTo": [
+      "bpmn:Task"
+    ],
+    "elementType": {
+      "value": "bpmn:ServiceTask"
+    },
+    "properties": [
+      {
+        "id": "sourceConnection",
+        "label": "Source connection",
+        "type": "Configuration",
+        "configurationTemplate": "example.com.connection:1",
+        "optional": true,
+        "binding": {
+          "type": "zeebe:input",
+          "name": "sourceConnection"
+        }
+      },
+      {
+        "id": "targetConnection",
+        "label": "Target connection",
+        "type": "Configuration",
+        "configurationTemplate": "example.com.connection:1",
+        "optional": true,
+        "binding": {
+          "type": "zeebe:property",
+          "name": "targetConnection"
+        }
+      }
+    ]
+  },
+  {
+    "$schema": "https://unpkg.com/@camunda/zeebe-element-templates-json-schema/resources/schema.json",
+    "name": "REST call",
+    "id": "example.com.rest-call",
+    "appliesTo": [
+      "bpmn:Task"
+    ],
+    "elementType": {
+      "value": "bpmn:ServiceTask"
+    },
+    "properties": [
+      {
+        "id": "authType",
+        "label": "Authentication",
+        "type": "Dropdown",
+        "value": "none",
+        "choices": [
+          { "name": "None", "value": "none" },
+          { "name": "OAuth 2.0", "value": "oauth" },
+          { "name": "API key", "value": "apiKey" }
+        ],
+        "binding": {
+          "type": "zeebe:input",
+          "name": "authType"
+        }
+      },
+      {
+        "id": "oauthConnection",
+        "label": "OAuth connection",
+        "type": "Configuration",
+        "configurationTemplate": "example.com.oauth-connection:1",
+        "binding": {
+          "type": "zeebe:input",
+          "name": "authentication"
+        },
+        "condition": {
+          "property": "authType",
+          "equals": "oauth"
+        }
+      },
+      {
+        "id": "apiKeyConnection",
+        "label": "API key connection",
+        "type": "Configuration",
+        "configurationTemplate": "example.com.api-key-connection:1",
+        "binding": {
+          "type": "zeebe:input",
+          "name": "authentication"
+        },
+        "condition": {
+          "property": "authType",
+          "equals": "apiKey"
+        }
+      },
+      {
+        "id": "url",
+        "label": "URL",
+        "type": "String",
+        "binding": {
+          "type": "zeebe:input",
+          "name": "url"
+        }
+      }
+    ]
+  },
+  {
+    "$schema": "https://unpkg.com/@camunda/zeebe-element-templates-json-schema/resources/schema.json",
+    "name": "Notify",
+    "id": "example.com.notify",
+    "appliesTo": [
+      "bpmn:Task"
+    ],
+    "elementType": {
+      "value": "bpmn:ServiceTask"
+    },
+    "properties": [
+      {
+        "id": "recipient",
+        "label": "Recipient",
+        "type": "String",
+        "binding": {
+          "type": "zeebe:input",
+          "name": "recipient"
+        }
+      }
+    ]
+  }
+]

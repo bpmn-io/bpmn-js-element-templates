@@ -15,6 +15,7 @@ import { propertyGetter, propertySetter, propertyValidator } from './util';
 import { useActiveIndex, useFocusOut, usePopup } from './hooks';
 
 import { findExtension, findInputParameter, findZeebeProperty } from '../../../Helper';
+import { getConfigurationName, toConfigurationReference } from '../../../util/configurationUtil';
 
 // which end of the actions menu to focus when it opens; ArrowUp on the trigger
 // opens onto the last item, matching the WAI-ARIA menu button pattern
@@ -133,22 +134,6 @@ function getConfigurationStatus(options) {
   return null;
 }
 
-/**
- * FEEL expression referencing a configuration instance as a cluster variable.
- *
- * @param {string} name
- * @returns {string}
- */
-function toReference(name) {
-  return `=camunda.vars.env.${ name }`;
-}
-
-function fromReference(value) {
-  const prefix = '=camunda.vars.env.';
-
-  return value.startsWith(prefix) ? value.slice(prefix.length) : value;
-}
-
 function getDisplayName(instance) {
   return instance.metadata?.displayName || instance.name;
 }
@@ -263,7 +248,7 @@ export function ConfigurationProperty(props) {
 
   // Wrap setter to stamp configuration metadata on the BPMN binding.
   const setValue = useCallback((value, instance) => {
-    const selectedInstance = instance || instances.find(({ name }) => toReference(name) === value);
+    const selectedInstance = instance || instances.find(({ name }) => toConfigurationReference(name) === value);
 
     baseSetValue(value, null, {
       modelerConfigurationTemplate: value && configurationTemplate || undefined,
@@ -272,8 +257,9 @@ export function ConfigurationProperty(props) {
   }, [ baseSetValue, configurationTemplate, instances ]);
 
   const value = getValue();
-  const selected = instances.find(({ name }) => toReference(name) === value);
-  const boundInstance = value ? configurationInstances.getReferencedInstanceByName(fromReference(value)) : null;
+  const selected = instances.find(({ name }) => toConfigurationReference(name) === value);
+  const name = getConfigurationName(value);
+  const boundInstance = name ? configurationInstances.getReferencedInstanceByName(name) : null;
   const boundMetadata = boundInstance?.metadata || {};
   const typeIncompatible = !!boundInstance
     && boundMetadata.configurationTemplate !== configurationTemplate;
@@ -402,7 +388,7 @@ export function ConfigurationProperty(props) {
       return;
     }
 
-    const nextValue = name ? toReference(name) : '';
+    const nextValue = name ? toConfigurationReference(name) : '';
 
     // re-choosing the current selection is a NOOP; the popover simply closes.
     // Removing a configuration is done explicitly via the actions menu.
@@ -433,7 +419,7 @@ export function ConfigurationProperty(props) {
         return;
       }
 
-      setValue(toReference(instance.name), instance);
+      setValue(toConfigurationReference(instance.name), instance);
       dismissPopover();
       dismissMenu();
     };
@@ -1013,11 +999,11 @@ export function PlaceholderConfiguration(props) {
 export function LoadingConfiguration(props) {
   const { cachedName, value } = props;
 
-  const refName = fromReference(value);
-  const title = cachedName || refName;
+  const name = getConfigurationName(value);
+  const title = cachedName || name || value;
 
   const instance = {
-    name: refName || title,
+    name,
     metadata: {
       displayName: title
     }
@@ -1029,7 +1015,7 @@ export function LoadingConfiguration(props) {
       logo={ <ConfigurationLogo instance={ instance } /> }
       title={ title }
       subtitle={
-        <span class="bio-properties-panel-configuration-chooser-varname">{ refName }</span>
+        <span class="bio-properties-panel-configuration-chooser-varname">{ name || value }</span>
       } />
   );
 }
@@ -1045,12 +1031,13 @@ export function ErrorConfiguration(props) {
     value
   } = props;
 
-  const refName = fromReference(value);
+  const name = getConfigurationName(value);
+  const title = cachedName || name || value;
 
   const instance = {
-    name: refName,
+    name,
     metadata: {
-      displayName: cachedName
+      displayName: title
     }
   };
 
@@ -1063,9 +1050,9 @@ export function ErrorConfiguration(props) {
       onMenu={ onMenu }
       translate={ translate }
       logo={ <ConfigurationLogo instance={ instance } /> }
-      title={ cachedName || refName }
+      title={ title }
       subtitle={
-        <span class="bio-properties-panel-configuration-chooser-varname">{ refName }</span>
+        <span class="bio-properties-panel-configuration-chooser-varname">{ name || value }</span>
       } />
   );
 }
@@ -1086,17 +1073,16 @@ export function MissingConfiguration(props) {
     value
   } = props;
 
-  // extract variable name from FEEL expression
-  const refName = fromReference(value);
+  const name = getConfigurationName(value);
 
   const title = instance
     ? getDisplayName(instance)
-    : cachedName || refName;
+    : cachedName || name || value;
 
   const displayInstance = instance || {
-    name: refName,
+    name,
     metadata: {
-      displayName: cachedName
+      displayName: title
     }
   };
 
@@ -1116,7 +1102,7 @@ export function MissingConfiguration(props) {
       logo={ <ConfigurationLogo instance={ displayInstance } /> }
       title={ title }
       subtitle={
-        <span class="bio-properties-panel-configuration-chooser-varname">{ refName }</span>
+        <span class="bio-properties-panel-configuration-chooser-varname">{ name || value }</span>
       } />
   );
 }
@@ -1133,12 +1119,13 @@ export function OfflineConfiguration(props) {
     value
   } = props;
 
-  const refName = fromReference(value);
+  const name = getConfigurationName(value);
+  const title = cachedName || name || value;
 
   const instance = {
-    name: refName,
+    name,
     metadata: {
-      displayName: cachedName
+      displayName: title
     },
     icon
   };
@@ -1152,9 +1139,9 @@ export function OfflineConfiguration(props) {
       onMenu={ onMenu }
       translate={ translate }
       logo={ <ConfigurationLogo instance={ instance } /> }
-      title={ cachedName || refName }
+      title={ title }
       subtitle={
-        <span class="bio-properties-panel-configuration-chooser-varname">{ refName }</span>
+        <span class="bio-properties-panel-configuration-chooser-varname">{ name || value }</span>
       } />
   );
 }
