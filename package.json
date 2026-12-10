@@ -128,7 +128,7 @@
     "rollup-plugin-copy": "^3.5.0",
     "sinon": "^22.1.0",
     "sinon-chai": "^4.0.0",
-    "webpack": "^5.109.2",
+    "webpack": "^5.113.0",
     "zeebe-bpmn-moddle": "^2.1.0"
   },
   "peerDependencies": {
