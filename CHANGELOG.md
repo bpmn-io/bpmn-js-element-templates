@@ -7,6 +7,7 @@ All notable changes to [bpmn-js-element-templates](https://github.com/bpmn-io/bp
 ___Note:__ Yet to be released changes appear here._
 
 * `FEAT`: add `elementTemplates.getConfigurationReferences(element)` to retrieve configurations an element uses ([#340](https://github.com/bpmn-io/bpmn-js-element-templates/pull/340))
+* `FEAT`: show external diagnostics with their severity on the configuration chooser card ([#334](https://github.com/bpmn-io/bpmn-js-element-templates/pull/334))
 
 ## 2.42.0
 

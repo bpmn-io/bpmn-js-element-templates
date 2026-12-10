@@ -3794,6 +3794,215 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
   });
 
 
+  describe('configuration diagnostics', function() {
+
+    const template = {
+      id: 'example.com.configuration-property',
+      appliesTo: [ 'bpmn:ServiceTask' ],
+      elementType: {
+        value: 'bpmn:ServiceTask'
+      },
+      properties: [ {
+        id: 'configuration',
+        label: 'Configuration',
+        type: 'Configuration',
+        configurationTemplate: 'example.com.connection:1',
+        configurationTemplateVersion: 1,
+        binding: {
+          type: 'zeebe:property',
+          name: 'configuration'
+        }
+      } ]
+    };
+
+    const ENTRY_ID = 'custom-entry-example.com.configuration-property-0';
+
+    const instance = {
+      name: 'productionConnection',
+      metadata: {
+        kind: 'CREDENTIAL',
+        displayName: 'Production connection',
+        configurationTemplate: 'example.com.connection:1',
+        configurationTemplateVersion: 1
+      }
+    };
+
+    async function selectConfiguration(elementTemplates, configurationInstances) {
+      const element = await expectSelected('RestTask_noData');
+
+      configurationInstances.setState({
+        selectableInstances: [ instance ],
+        referencedInstances: [ instance ],
+        available: true
+      });
+      elementTemplates.set([ ...templates, template ]);
+
+      await act(() => {
+        elementTemplates.applyTemplate(element, template);
+      });
+
+      const entry = findEntry(ENTRY_ID, container);
+
+      await act(() => {
+        fireEvent.click(getConfigurationPlaceholder(entry));
+      });
+      clickConfigurationOption(entry, 'Production connection');
+
+      await waitFor(() => {
+        expect(getConfigurationSelected(entry)).to.exist;
+      });
+
+      return entry;
+    }
+
+    function setDiagnostics(eventBus, diagnostics) {
+      return act(() => {
+        eventBus.fire('propertiesPanel.setDiagnostics', {
+          diagnostics: diagnostics ? { [ ENTRY_ID ]: diagnostics } : {}
+        });
+      });
+    }
+
+
+    it('should show nothing without diagnostics', inject(async function(elementTemplates, configurationInstances) {
+
+      // when
+      const entry = await selectConfiguration(elementTemplates, configurationInstances);
+
+      // then
+      expectNoDiagnostic(entry);
+      expect(getConfigurationStatus(entry)).not.to.exist;
+    }));
+
+
+    it('should show warning', inject(async function(elementTemplates, configurationInstances, eventBus) {
+
+      // given
+      const entry = await selectConfiguration(elementTemplates, configurationInstances);
+
+      // when
+      await setDiagnostics(eventBus, [
+        { severity: 'warning', message: 'The service rate-limits this token.' }
+      ]);
+
+      // then
+      const diagnostic = getConfigurationDiagnostic(entry);
+      const warning = domQuery('.bio-properties-panel-warning', diagnostic);
+
+      expect(warning).to.exist;
+      expect(warning.textContent).to.equal('The service rate-limits this token.');
+
+      expect(getConfigurationSelected(entry)).to.exist;
+      expect(getConfigurationTrigger(entry).getAttribute('aria-describedby')).to.equal(diagnostic.id);
+      expect(entry.classList.contains('has-warning')).to.be.true;
+      expect(entry.classList.contains('has-error')).to.be.false;
+    }));
+
+
+    it('should show error', inject(async function(elementTemplates, configurationInstances, eventBus) {
+
+      // given
+      const entry = await selectConfiguration(elementTemplates, configurationInstances);
+
+      // when
+      await setDiagnostics(eventBus, [
+        { severity: 'error', message: 'The service rejected the token. Edit the credential to fix it.' }
+      ]);
+
+      // then
+      expectError(entry, 'The service rejected the token. Edit the credential to fix it.');
+
+      expect(getConfigurationSelected(entry)).to.exist;
+      expect(getConfigurationTrigger(entry).getAttribute('aria-describedby')).to.equal(getConfigurationDiagnostic(entry).id);
+      expect(entry.classList.contains('has-error')).to.be.true;
+      expect(entry.classList.contains('has-warning')).to.be.false;
+    }));
+
+
+    it('should show most severe diagnostic', inject(async function(elementTemplates, configurationInstances, eventBus) {
+
+      // given
+      const entry = await selectConfiguration(elementTemplates, configurationInstances);
+
+      // when
+      await setDiagnostics(eventBus, [
+        { severity: 'info', message: 'Checked a minute ago.' },
+        { severity: 'error', message: 'The service rejected the token' },
+        { severity: 'warning', message: 'The service rate-limits this token.' }
+      ]);
+
+      // then
+      expect(getConfigurationDiagnostic(entry).textContent).to.equal('The service rejected the token');
+      expect(entry.classList.contains('has-error')).to.be.true;
+    }));
+
+
+    it('should keep live region mounted before diagnostic arrives', inject(async function(elementTemplates, configurationInstances, eventBus) {
+
+      // given
+      const entry = await selectConfiguration(elementTemplates, configurationInstances);
+
+      const liveRegion = getConfigurationDiagnostic(entry);
+
+      expect(liveRegion.getAttribute('role')).to.equal('status');
+      expect(liveRegion.textContent).to.equal('');
+
+      // when
+      await setDiagnostics(eventBus, [
+        { severity: 'error', message: 'The service rejected the token' }
+      ]);
+
+      // then
+      expect(getConfigurationDiagnostic(entry)).to.equal(liveRegion);
+      expect(liveRegion.textContent).to.equal('The service rejected the token');
+    }));
+
+
+    it('should remove diagnostic once cleared', inject(async function(elementTemplates, configurationInstances, eventBus) {
+
+      // given
+      const entry = await selectConfiguration(elementTemplates, configurationInstances);
+
+      await setDiagnostics(eventBus, [
+        { severity: 'error', message: 'The service rejected the token' }
+      ]);
+
+      // when
+      await setDiagnostics(eventBus, null);
+
+      // then
+      expectNoDiagnostic(entry);
+    }));
+
+
+    it('should show diagnostic below status note', inject(async function(elementTemplates, configurationInstances, eventBus) {
+
+      // given
+      const entry = await selectConfiguration(elementTemplates, configurationInstances);
+
+      await setDiagnostics(eventBus, [
+        { severity: 'error', message: 'The service rejected the token' }
+      ]);
+
+      // when
+      await act(() => {
+        configurationInstances.setState({
+          selectableInstances: [],
+          referencedInstances: []
+        });
+      });
+
+      // then
+      expect(getConfigurationMissing(entry)).to.exist;
+      expect(getConfigurationStatus(entry).textContent).to.equal('Not found on cluster');
+      expect(getConfigurationDiagnostic(entry).textContent).to.equal('The service rejected the token');
+      expect(entry.classList.contains('has-error')).to.be.true;
+      expect(entry.classList.contains('has-warning')).to.be.false;
+    }));
+
+  });
+
+
   describe('bpmn:Message#property', function() {
 
     it('should display', async function() {
@@ -6603,6 +6812,20 @@ function getConfigurationMissing(entry) {
 
 function getConfigurationStatus(entry) {
   return domQuery('[id$="-status"]', entry);
+}
+
+function getConfigurationDiagnostic(entry) {
+  return domQuery('[id$="-diagnostic"]', entry);
+}
+
+function expectNoDiagnostic(entry) {
+  const diagnostic = getConfigurationDiagnostic(entry);
+
+  expect(diagnostic).to.exist;
+  expect(diagnostic.textContent).to.equal('');
+  expect(getConfigurationTrigger(entry).hasAttribute('aria-describedby')).to.be.false;
+  expect(entry.classList.contains('has-warning')).to.be.false;
+  expect(entry.classList.contains('has-error')).to.be.false;
 }
 
 function getConfigurationContextMenu(entry) {

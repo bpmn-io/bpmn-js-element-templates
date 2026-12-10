@@ -1,7 +1,7 @@
 import { useService } from 'bpmn-js-properties-panel';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from '@bpmn-io/properties-panel/preact/hooks';
-import { CreateIcon, DiagnosticMessage, TooltipEntry, useError, useShowEntryEvent } from '@bpmn-io/properties-panel';
+import { CreateIcon, DiagnosticMessage, TooltipEntry, useDiagnostics, useShowEntryEvent } from '@bpmn-io/properties-panel';
 
 import { getBusinessObject } from 'bpmn-js/lib/util/ModelUtil';
 
@@ -132,6 +132,33 @@ function getConfigurationStatus(options) {
   }
 
   return null;
+}
+
+const SEVERITIES = [ 'info', 'warning', 'error' ];
+
+const SEVERITY_ENTRY_CLASS = {
+  error: 'has-error',
+  warning: 'has-warning'
+};
+
+/**
+ * Pick the most severe diagnostic; ties go to the first one.
+ *
+ * @param {Array<{ severity: string, message?: string }|null>} diagnostics
+ * @returns {{ severity: string, message?: string }|null}
+ */
+function getMostSevere(diagnostics) {
+  return diagnostics.reduce((mostSevere, diagnostic) => {
+    if (!diagnostic) {
+      return mostSevere;
+    }
+
+    if (!mostSevere || SEVERITIES.indexOf(diagnostic.severity) > SEVERITIES.indexOf(mostSevere.severity)) {
+      return diagnostic;
+    }
+
+    return mostSevere;
+  }, null);
 }
 
 function getDisplayName(instance) {
@@ -294,14 +321,21 @@ export function ConfigurationProperty(props) {
     [ translate, property ]
   );
 
-  const globalValidationError = useError(id);
+  // diagnostics reported via `propertiesPanel.setDiagnostics`, e.g. by linting
+  // or by a host that checked the chosen configuration's connection
+  const externalDiagnostics = useDiagnostics(id);
   const [ localValidationError, setLocalValidationError ] = useState(null);
 
   useEffect(() => {
     setLocalValidationError(validate(value) || null);
   }, [ validate, value ]);
 
-  const validationError = globalValidationError || localValidationError;
+  // external diagnostics go first, so they win ties with local validation
+  const diagnostic = getMostSevere([
+    ...externalDiagnostics,
+    localValidationError ? { severity: 'error', message: localValidationError } : null
+  ]);
+  const diagnosticId = `${ id }-diagnostic`;
 
   const ref = useRef(null);
   const showEntryRef = useShowEntryEvent(id);
@@ -518,6 +552,8 @@ export function ConfigurationProperty(props) {
     id
   });
 
+  const entrySeverity = getMostSevere([ diagnostic, status ])?.severity;
+
   const renderConfiguration = () => {
     switch (variant) {
     case VARIANT.ERROR:
@@ -535,6 +571,7 @@ export function ConfigurationProperty(props) {
       return (
         <SelectedConfiguration
           instance={ selected }
+          describedBy={ diagnostic ? diagnosticId : undefined }
           controlId={ controlId }
           disabled={ disabled }
           menuId={ menuId }
@@ -601,8 +638,7 @@ export function ConfigurationProperty(props) {
       class={ classnames(
         'bio-properties-panel-entry',
         'bio-properties-panel-configuration-chooser',
-        status && status.severity === 'warning' ? 'has-warning' : '',
-        validationError ? 'has-error' : ''
+        SEVERITY_ENTRY_CLASS[ entrySeverity ]
       ) }
       data-entry-id={ id }
       data-configuration-state={ variant }>
@@ -668,15 +704,17 @@ export function ConfigurationProperty(props) {
           : null
       }
 
-      {
-        validationError
-          ? (
-            <div class="bio-properties-panel-error">
-              { validationError }
-            </div>
-          )
-          : null
-      }
+      <div
+        id={ diagnosticId }
+
+        // stays mounted, so screen readers announce diagnostics reported
+        // later, e.g. once a connection check failed
+        role="status">
+        <DiagnosticMessage
+          diagnostic={ diagnostic }
+          forId={ id }
+          element={ element } />
+      </div>
 
       {
         description
@@ -694,6 +732,7 @@ export function ConfigurationProperty(props) {
 export function SelectedConfiguration(props) {
   const {
     controlId,
+    describedBy,
     disabled,
     instance,
     listboxId,
@@ -710,6 +749,7 @@ export function SelectedConfiguration(props) {
       class="bio-properties-panel-configuration-chooser-card bio-properties-panel-configuration-chooser-card--selected bio-properties-panel-focus-ring"
       interactive
       controlId={ controlId }
+      describedBy={ describedBy }
       disabled={ disabled }
       open={ open }
       listboxId={ listboxId }
@@ -729,6 +769,7 @@ export function SelectedConfiguration(props) {
 function ConfigurationTrigger(props) {
   const {
     children,
+    describedBy,
     disabled,
     id,
     listboxId,
@@ -745,6 +786,7 @@ function ConfigurationTrigger(props) {
       aria-haspopup="listbox"
       aria-expanded={ open }
       aria-controls={ open ? listboxId : undefined }
+      aria-describedby={ describedBy }
       onMouseDown={ open ? (event) => event.preventDefault() : undefined }
       onClick={ disabled ? null : onClick }>
       { children }
@@ -790,6 +832,7 @@ function ConfigurationCard(props) {
     subtitle,
     interactive = false,
     controlId,
+    describedBy,
     disabled,
     open,
     listboxId,
@@ -811,6 +854,7 @@ function ConfigurationCard(props) {
           ? (
             <ConfigurationTrigger
               id={ controlId }
+              describedBy={ describedBy }
               disabled={ disabled }
               listboxId={ listboxId }
               open={ open }
