@@ -1,0 +1,68 @@
+[
+  {
+    "$schema": "https://unpkg.com/@camunda/zeebe-element-templates-json-schema/resources/schema.json",
+    "name": "Send message",
+    "id": "example.com.send-message",
+    "description": "Send a message through a connection",
+    "appliesTo": [
+      "bpmn:Task"
+    ],
+    "elementType": {
+      "value": "bpmn:ServiceTask"
+    },
+    "groups": [
+      {
+        "id": "connection",
+        "label": "Connection"
+      },
+      {
+        "id": "message",
+        "label": "Message"
+      }
+    ],
+    "properties": [
+      {
+        "value": "example.com:send-message:1",
+        "type": "Hidden",
+        "binding": {
+          "type": "zeebe:taskDefinition",
+          "property": "type"
+        }
+      },
+      {
+        "id": "connection",
+        "label": "Connection",
+        "type": "Configuration",
+        "configurationTemplate": "example.com.connection:1",
+        "configurationTemplateVersion": 1,
+        "group": "connection",
+        "binding": {
+          "type": "zeebe:input",
+          "name": "connection"
+        }
+      },
+      {
+        "id": "channel",
+        "label": "Channel",
+        "type": "String",
+        "group": "message",
+        "value": "#general",
+        "binding": {
+          "type": "zeebe:input",
+          "name": "channel"
+        }
+      },
+      {
+        "id": "text",
+        "label": "Text",
+        "type": "Text",
+        "group": "message",
+        "feel": "optional",
+        "binding": {
+          "type": "zeebe:input",
+          "name": "text"
+        }
+      }
+    ]
+  }
+]

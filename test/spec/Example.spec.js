@@ -2,6 +2,8 @@ import TestContainer from 'mocha-test-container-support';
 
 import { expect } from 'chai';
 
+import sinon from 'sinon';
+
 import {
   cleanup
 } from '@testing-library/preact/pure';
@@ -435,6 +437,10 @@ let demoConfigurations = [ ...SAMPLE_CONFIGURATIONS ];
 
 const DEFAULT_DEMO_FETCH_DELAY_SECONDS = 10;
 
+const DEMO_PROBE_DELAY_SECONDS = 1.5;
+
+const DEMO_PROBE_FAILURE_MESSAGE = 'Connection failed. Edit the configuration to check its credentials.';
+
 function reloadDemoConfigurations(configurationInstances, delaySeconds) {
   configurationInstances.setLoading(true);
 
@@ -592,6 +598,197 @@ describe('<BpmnPropertiesPanelRenderer>', function() {
   });
 
 
+  it('should probe each selected configuration once', async function() {
+
+    // given
+    const { modeler } = await createModeler(
+      require('test/spec/cloud-element-templates/fixtures/complex.bpmn'),
+      {
+        additionalModules: [
+          BpmnPropertiesPanelModule,
+          ZeebePropertiesProviderModule,
+          CloudElementTemplatesPropertiesProviderModule,
+          MockConfigurationInstancesModule,
+          LintingModule
+        ],
+        elementTemplates: require('test/spec/cloud-element-templates/fixtures/send-message.json'),
+        linting: {
+          active: true
+        }
+      }
+    );
+
+    createTestUI(modeler);
+
+    const configurationInstances = modeler.get('configurationInstances'),
+          elementTemplates = modeler.get('elementTemplates'),
+          elementRegistry = modeler.get('elementRegistry'),
+          eventBus = modeler.get('eventBus'),
+          modeling = modeler.get('modeling'),
+          selection = modeler.get('selection');
+
+    // two connections the cluster knows
+    const connections = [ 'productionConnection', 'stagingConnection' ].map(name => ({
+      name,
+      metadata: {
+        kind: 'CREDENTIAL',
+        displayName: name,
+        configurationTemplate: 'example.com.connection:1',
+        configurationTemplateVersion: 1
+      }
+    }));
+
+    configurationInstances.setState({ selectableInstances: connections });
+
+    const entryId = 'custom-entry-example.com.send-message-connection-0';
+
+    // diagnostics the properties panel shows on the chooser card
+    let diagnostics = {};
+
+    eventBus.on('propertiesPanel.setDiagnostics', 500, (event) => {
+      diagnostics = event.diagnostics;
+    });
+
+    const getChooserDiagnostics = () => diagnostics[ entryId ] || [];
+
+    const failure = [ { severity: 'error', message: DEMO_PROBE_FAILURE_MESSAGE } ];
+
+    const toggleProbeFails = () => {
+      modelerContainer.querySelector('.ci-toggle-btn').click();
+
+      const modal = document.querySelector('.ci-modal');
+
+      modal.querySelector('[data-probe-fails]').click();
+      modal.querySelector('[data-close]').click();
+    };
+
+    const clock = sinon.useFakeTimers();
+
+    // probes started, as the simulated probe waits on a timer
+    const setTimeoutSpy = sinon.spy(window, 'setTimeout');
+
+    const countProbes = () => setTimeoutSpy.getCalls()
+      .filter((call) => call.args[1] === DEMO_PROBE_DELAY_SECONDS * 1000).length;
+
+    try {
+
+      // the cluster rejects the production connection
+      toggleProbeFails();
+
+      const template = elementTemplates.getLatest('example.com.send-message')[0];
+      const element = elementTemplates.applyTemplate(elementRegistry.get('ServiceTask_1'), template);
+
+      // as the chooser does when the user picks a configuration
+      const property = template.properties.find(({ type }) => type === 'Configuration');
+
+      const select = async (element, name) => {
+
+        elementTemplates.setPropertyValue(element, property, `=camunda.vars.env.${ name }`);
+
+        // let the host lint again
+        await clock.tickAsync(0);
+      };
+
+      // when
+      selection.select(element);
+      await select(element, 'productionConnection');
+
+      await clock.tickAsync(1000);
+
+      // then
+      expect(getChooserDiagnostics()).to.eql([]);
+
+      await clock.tickAsync(500);
+
+      expect(getChooserDiagnostics()).to.eql(failure);
+
+      // when navigating to the reported problem
+      const showEntrySpy = sinon.spy();
+
+      eventBus.on('propertiesPanel.showEntry', showEntrySpy);
+
+      const reportItem = [ ...modelerContainer.querySelectorAll('.error-item') ]
+        .find(item => item.textContent.includes(DEMO_PROBE_FAILURE_MESSAGE));
+
+      reportItem.click();
+      await clock.tickAsync(0);
+
+      // then the chooser entry shows
+      expect(showEntrySpy).to.have.been.calledWithMatch({ id: entryId });
+
+      // when deselecting, reselecting and changing the element
+      const probes = countProbes();
+
+      selection.select(null);
+
+      expect(getChooserDiagnostics()).to.eql([]);
+
+      selection.select(element);
+      modeling.updateLabel(element, 'Notify team');
+      await clock.tickAsync(0);
+
+      // then the cached result shows, without probing again
+      expect(getChooserDiagnostics()).to.eql(failure);
+      expect(countProbes()).to.eql(probes);
+
+      // when another element uses the same connection
+      const otherElement = elementTemplates.applyTemplate(elementRegistry.get('Activity_14akiy6'), template);
+
+      selection.select(otherElement);
+      await select(otherElement, 'productionConnection');
+
+      // then the cached result shows there, too
+      expect(getChooserDiagnostics()).to.eql(failure);
+      expect(countProbes()).to.eql(probes);
+
+      // when the connection changes, e.g. its credentials are fixed
+      toggleProbeFails();
+
+      // then it is checked again
+      expect(getChooserDiagnostics()).to.eql([]);
+      expect(countProbes()).to.eql(probes + 1);
+
+      await clock.tickAsync(1500);
+
+      expect(getChooserDiagnostics()).to.eql([]);
+
+      // when the cluster disconnects while a probe is pending
+      toggleProbeFails();
+
+      const pendingTimers = clock.countTimers();
+
+      configurationInstances.setState({ available: false });
+
+      // then the pending probe is cancelled
+      expect(clock.countTimers()).to.eql(pendingTimers - 1);
+
+      await clock.tickAsync(2000);
+
+      expect(getChooserDiagnostics()).to.eql([]);
+
+      // when the cluster reconnects
+      configurationInstances.setState({ available: true, selectableInstances: connections });
+      await clock.tickAsync(1500);
+
+      // then the selection is probed again
+      expect(getChooserDiagnostics()).to.eql(failure);
+
+      // when switching to a configuration whose probe succeeds
+      await select(otherElement, 'stagingConnection');
+
+      // then
+      expect(getChooserDiagnostics()).to.eql([]);
+
+      await clock.tickAsync(1500);
+
+      expect(getChooserDiagnostics()).to.eql([]);
+    } finally {
+      setTimeoutSpy.restore();
+      clock.restore();
+    }
+  });
+
+
   (singleStart === 'templates' ? it.only : it)('should import simple process (templates)', async function() {
 
     // given
@@ -656,12 +853,161 @@ function createTestUI(modeler) {
     propertiesPanel.attachTo(propertiesPanelParent);
   }
 
+  // connection reports, set by the reference host integration below
+  let getConnectionReports = () => [];
+
+  // passes lint and connection reports to linting, set once linting is wired
+  let publishReports = () => {};
+
   // --- Configuration instances modal ---
   const configurationInstances = modeler.get('configurationInstances', false);
 
   const configurationTemplates = modeler.get('configurationTemplates', false);
 
   if (configurationInstances) {
+
+    // simulated cluster: names of configurations whose connection probe fails
+    const failingProbes = new Set();
+
+    // set by the reference host integration below
+    let recheckConnection = () => {};
+
+    // --- Reference host integration: async connection probe ---
+    //
+    // What an embedding app writes to check the configurations chosen on
+    // elements and show a failure on their chooser cards: read the references
+    // via `elementTemplates.getConfigurationReferences`, probe each connection,
+    // keep the result per configuration name, and report a failure as a linting
+    // report at the element and path of every reference to that connection.
+    //
+    // Linting is the single writer of properties panel diagnostics: it maps
+    // reports of the selected element to entries (also the chooser card's),
+    // annotates the canvas and navigates to the entry (`linting#showError`).
+    // The host passes its lint and connection reports to it together, see
+    // `publishReports` below.
+    //
+    // Each connection is probed once, when it is chosen on the selected
+    // element. Model and selection changes only re-address cached results; a
+    // connection is probed again only once it changed (e.g. edited credentials)
+    // or the cluster reconnected.
+    if (elementTemplates && linting) {
+      const selection = modeler.get('selection');
+      const elementRegistry = modeler.get('elementRegistry');
+
+      // probe results, by configuration name: connections checked, and the
+      // problems found; kept until the connection or the cluster changes
+      const checkedNames = new Set();
+      const problemsByName = new Map();
+
+      // stands in for the host's `POST /v2/probes` request,
+      // abortable like `fetch(url, { signal })`
+      const probeConnection = (name, signal) => new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          resolve(failingProbes.has(name)
+            ? { status: 'failed', message: DEMO_PROBE_FAILURE_MESSAGE }
+            : { status: 'ok' });
+        }, DEMO_PROBE_DELAY_SECONDS * 1000);
+
+        signal.addEventListener('abort', () => {
+          clearTimeout(timer);
+          reject(signal.reason);
+        }, { once: true });
+      });
+
+      // a report for every use of a connection with a known problem; paths are
+      // read from the current model, as they change with it
+      getConnectionReports = () => elementRegistry.filter(element => !element.labelTarget)
+        .flatMap(element => elementTemplates.getConfigurationReferences(element)
+          .filter(({ name }) => problemsByName.has(name))
+          .map(({ name, path }) => ({
+            id: element.id,
+            path,
+            category: 'error',
+            message: problemsByName.get(name)
+          }))
+        );
+
+      // probes in flight, by configuration name
+      const pendingProbes = new Map();
+
+      const probe = (name) => {
+        const controller = new AbortController();
+
+        pendingProbes.set(name, controller);
+
+        probeConnection(name, controller.signal).then((result) => {
+          pendingProbes.delete(name);
+
+          if (result.status === 'failed') {
+            problemsByName.set(name, result.message);
+          } else {
+            problemsByName.delete(name);
+          }
+
+          checkedNames.add(name);
+
+          publishReports();
+        }, () => {
+
+          // aborted: cluster disconnected or connection changed meanwhile
+        });
+      };
+
+      const updateProbes = () => {
+        if (!configurationInstances.isAvailable()) {
+          return;
+        }
+
+        const selected = selection.get();
+
+        if (selected.length !== 1) {
+          return;
+        }
+
+        elementTemplates.getConfigurationReferences(selected[0]).forEach(({ name }) => {
+          if (!checkedNames.has(name) && !pendingProbes.has(name)) {
+            probe(name);
+          }
+        });
+      };
+
+      const forget = (name) => {
+        if (pendingProbes.has(name)) {
+          pendingProbes.get(name).abort();
+          pendingProbes.delete(name);
+        }
+
+        checkedNames.delete(name);
+        problemsByName.delete(name);
+      };
+
+      // a connection changed, e.g. its credentials were edited: check it again
+      recheckConnection = (name) => {
+        forget(name);
+        publishReports();
+        updateProbes();
+      };
+
+      eventBus.on([ 'selection.changed', 'elements.changed' ], updateProbes);
+
+      // on disconnect, drop results and pending probes;
+      // probe again once the cluster is back
+      eventBus.on('configurationInstances.changed', () => {
+        if (!configurationInstances.isAvailable()) {
+          const names = [ ...checkedNames, ...pendingProbes.keys() ];
+
+          names.forEach(forget);
+
+          if (names.length) {
+            publishReports();
+          }
+        }
+
+        updateProbes();
+      });
+    }
+
+    // --- End of reference host integration ---
 
     let pendingCreation = null;
 
@@ -835,10 +1181,23 @@ function createTestUI(modeler) {
                 <span class="ci-inst-name">${ escapeHTML(inst.metadata.displayName || inst.name) }</span>
                 <span class="ci-inst-meta">${ escapeHTML(inst.metadata.configurationTemplate) } v${ inst.metadata.configurationTemplateVersion || '?' }</span>
               </div>
+              <label><input type="checkbox" data-probe-fails ${ failingProbes.has(inst.name) ? 'checked' : '' } ${ !available || loading ? 'disabled' : '' } /> Probe fails</label>
               <button data-change-type="${ idx }">Change type</button>
               <button data-remove="${ idx }">Remove</button>
             </li>`
           );
+
+          // a property of the simulated cluster; as when a user edits the
+          // credentials in the host, the host checks the connection again
+          li.querySelector('[data-probe-fails]').addEventListener('change', (event) => {
+            if (event.target.checked) {
+              failingProbes.add(inst.name);
+            } else {
+              failingProbes.delete(inst.name);
+            }
+
+            recheckConnection(inst.name);
+          });
 
           li.querySelector('[data-change-type]').addEventListener('click', () => {
             demoConfigurations = configurationInstances.getSelectableInstances().map((instance, index) => {
@@ -1093,38 +1452,50 @@ function createTestUI(modeler) {
       );
     });
 
+    let lintReports = [];
+
+    // the host is the single writer of linting reports: lint and connection
+    // reports go to linting together
+    publishReports = () => {
+      const reports = [ ...lintReports, ...getConnectionReports() ];
+
+      linting.setErrors(reports);
+
+      const errorContainer = bottomPanel.querySelector('.error-container');
+      errorContainer.innerHTML = '';
+
+      reports.map((report) => {
+        const { id, message, category, rule, documentation } = report;
+
+        if (category === 'rule-error') {
+          return domify(`<div class="error-item"><strong>${ category }</strong> Rule <${ escapeHTML(rule) }> errored with the following message: ${ escapeHTML(message) }</div>`);
+        }
+
+        const element = domify(`<div class="error-item"><strong>${ category }</strong> ${ id }: ${escapeHTML(message) } </div>`);
+
+        if (documentation?.url) {
+          const documentationLink = domify(`<a href="${ documentation.url }" rel="noopener" target="_blank">ref</a>`);
+
+          documentationLink.addEventListener('click', e => e.stopPropagation());
+
+          element.appendChild(documentationLink);
+        }
+
+        element.addEventListener('click', () => {
+          linting.showError(report);
+        });
+
+        return element;
+      }).forEach(item => errorContainer.appendChild(item));
+    };
+
     const lint = () => {
       const definitions = bpmnjs.getDefinitions();
 
       linter.lint(definitions).then(reports => {
-        linting.setErrors(reports);
+        lintReports = reports;
 
-        const errorContainer = bottomPanel.querySelector('.error-container');
-        errorContainer.innerHTML = '';
-
-        reports.map((report) => {
-          const { id, message, category, rule, documentation } = report;
-
-          if (category === 'rule-error') {
-            return domify(`<div class="error-item"><strong>${ category }</strong> Rule <${ escapeHTML(rule) }> errored with the following message: ${ escapeHTML(message) }</div>`);
-          }
-
-          const element = domify(`<div class="error-item"><strong>${ category }</strong> ${ id }: ${escapeHTML(message) } </div>`);
-
-          if (documentation?.url) {
-            const documentationLink = domify(`<a href="${ documentation.url }" rel="noopener" target="_blank">ref</a>`);
-
-            documentationLink.addEventListener('click', e => e.stopPropagation());
-
-            element.appendChild(documentationLink);
-          }
-
-          element.addEventListener('click', () => {
-            linting.showError(report);
-          });
-
-          return element;
-        }).forEach(item => errorContainer.appendChild(item));
+        publishReports();
       });
     };
 
