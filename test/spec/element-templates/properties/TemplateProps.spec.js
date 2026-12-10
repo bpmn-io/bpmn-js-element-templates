@@ -112,6 +112,7 @@ describe('provider/element-templates - TemplateProps', function() {
         expect(entry).not.to.exist;
       })
     );
+
   });
 
 
@@ -214,6 +215,7 @@ describe('provider/element-templates - TemplateProps', function() {
         expect(entry).not.to.exist;
       })
     );
+
   });
 
 
@@ -297,6 +299,7 @@ describe('provider/element-templates - TemplateProps', function() {
         expect(entry).not.to.exist;
       })
     );
+
   });
 
 
@@ -355,5 +358,7 @@ describe('provider/element-templates - TemplateProps', function() {
       // then
       expect(entries).to.be.empty;
     });
+
   });
+
 });

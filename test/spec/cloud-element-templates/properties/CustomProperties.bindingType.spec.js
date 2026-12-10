@@ -24,6 +24,7 @@ import templates from './CustomProperties.bindingType.json';
 
 
 describe('provider/cloud-element-templates - CustomProperties - binding type property', function() {
+
   let container;
 
   beforeEach(function() {
@@ -475,6 +476,7 @@ describe('provider/cloud-element-templates - CustomProperties - binding type pro
     }));
 
   });
+
 
   describe('formDefinition', function() {
 

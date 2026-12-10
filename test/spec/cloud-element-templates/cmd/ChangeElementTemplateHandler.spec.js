@@ -465,6 +465,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
           expect(taskDefinition.get('retries')).to.not.exist;
           expect(taskDefinition.get('taskType')).to.equal('a-new-task-type');
         }));
+
       });
 
 
@@ -580,9 +581,11 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       });
 
+
       describe('zeebe:taskDefinition:type and zeebe:taskDefinition', function() {
 
         beforeEach(bootstrap(require('./task.bpmn').default));
+
 
         it('should handle zeebe:taskDefinition:type and zeebe:taskDefinition', inject(function(elementRegistry) {
           const oldTemplate = createTemplate({
@@ -2250,6 +2253,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         expect(timeCycle.get('body')).to.equal('0 0 9-17 * * MON-FRI');
       }));
 
+
       it('should remove existing timeCycle timer when applying template with different value', inject(function(elementRegistry) {
 
         // given
@@ -2635,6 +2639,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         expect(calledElement).to.have.property('propagateAllChildVariables', false);
         expect(calledElement).to.have.property('propagateAllParentVariables', false);
       }));
+
     });
 
 
@@ -2717,6 +2722,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
         beforeEach(bootstrap(require('./called-element-propagate-absent.bpmn').default));
 
+
         it('should override moddle default <propagateAllParentVariables=true> with template <false>',
           inject(function(elementRegistry) {
 
@@ -2739,6 +2745,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
       describe('attribute explicitly set', function() {
 
         beforeEach(bootstrap(require('./called-element-propagate.bpmn').default));
+
 
         it('should keep explicitly set <propagateAllParentVariables=true>',
           inject(function(elementRegistry) {
@@ -2764,6 +2771,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
     describe('Boolean binding upgrade (old template known)', function() {
 
       beforeEach(bootstrap(require('./task.bpmn').default));
+
 
       it('should apply new default when old template had no default and attribute is absent',
         inject(function(elementRegistry) {
@@ -2824,6 +2832,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
       describe('String binding', function() {
 
         beforeEach(bootstrap(require('./task.bpmn').default));
+
 
         it('should replace a value that mirrors the old template default', inject(function(elementRegistry) {
 
@@ -2893,6 +2902,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
       describe('Boolean binding', function() {
 
         beforeEach(bootstrap(require('./called-element-propagate.bpmn').default));
+
 
         it('should replace a value that mirrors the old template default', inject(function(elementRegistry) {
 
@@ -3033,6 +3043,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
           expect(rootElements.find(e => e === message)).to.exist;
           expect(rootElements.find(e => e === originalMessage)).to.exist;
         }));
+
     });
 
 
@@ -3086,6 +3097,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
           expect(rootElements.find(e => e === signal)).to.exist;
           expect(rootElements.find(e => e === originalSignal)).to.exist;
         }));
+
     });
 
 
@@ -3164,6 +3176,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
           expect(rootElements.find(e => e === sharedMessage)).to.exist;
           expect(rootElements.find(e => e === event2Message)).to.exist;
         }));
+
     });
 
 
@@ -3240,12 +3253,14 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         const signal = findSignal(bo);
         expect(signal.get('name')).to.match(uuidRegex, 'signal name is not a uuid');
       }));
+
     });
 
 
     describe('integration', function() {
 
       beforeEach(bootstrap(require('./task.bpmn').default));
+
 
       it('should NOT create unnecessary message', inject(function(elementRegistry) {
 
@@ -3291,6 +3306,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
         expect(bo.$attrs).not.to.have.property('signalRef');
       }));
+
     });
 
 
@@ -3380,6 +3396,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
 
       describe('zeebe:LinekedElement specified', function() {
+
         const newTemplate = require('./linked-resource.json')[1];
 
         it('execute', inject(function(elementRegistry) {
@@ -3477,6 +3494,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
 
       describe('zeebe:LinkedElement not specified', function() {
+
         const newTemplate = require('./task-template-no-properties.json');
 
         it('execute', inject(function(elementRegistry) {
@@ -3690,10 +3708,12 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
         expect(taskDefinition).to.not.exist;
       }));
+
     });
 
 
     describe('zeebe:formDefinition', function() {
+
       beforeEach(bootstrap(require('./form-definition.bpmn').default));
 
       const newTemplate = require('./form-definition.json');
@@ -4078,6 +4098,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         expect(priorityDefinition).to.have.property('priority', '5');
 
       }));
+
     });
 
 
@@ -4191,6 +4212,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         expect(jobPriorityDefinition).to.have.property('priority', '5');
 
       }));
+
     });
 
 
@@ -4287,6 +4309,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       beforeEach(bootstrap(require('./casted-values.bpmn').default));
 
+
       describe('Boolean', function() {
 
         const template = require('./casted-values.json')[0];
@@ -4310,6 +4333,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
           beforeEach(bootstrap(require('./boolean-zeebe-property-existing.bpmn').default));
 
+
           it('should keep existing value', inject(function(elementRegistry) {
 
             // given
@@ -4326,6 +4350,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         });
 
       });
+
 
       describe('Number', function() {
 
@@ -4826,6 +4851,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
           expectZeebeProperty(businessObject, 'booleanStaticFeelProp', '=false');
           expectZeebeProperty(businessObject, 'inputForInactiveStaticFeelCheckbox');
         }));
+
       });
 
 
@@ -4996,6 +5022,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
       });
 
     });
+
   });
 
 
@@ -5068,6 +5095,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
       describe('update name', function() {
 
         beforeEach(bootstrap(require('./task.bpmn').default));
+
 
         it('property changed', inject(function(elementRegistry) {
 
@@ -5207,6 +5235,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
           // then
           expect(getBusinessObject(task).get('name')).to.equal('task-new-name');
         }));
+
       });
 
     });
@@ -5341,6 +5370,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         expect(taskDefinition).to.exist;
         expect(taskDefinition.get('retries')).to.equal('');
       }));
+
     });
 
 
@@ -6561,6 +6591,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       beforeEach(bootstrap(require('./task.bpmn').default, [ oldTemplate, newTemplate ]));
 
+
       it('execute', inject(function(elementRegistry) {
 
         // given
@@ -7213,6 +7244,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
       beforeEach(bootstrap(require('./ad-hoc.bpmn').default));
 
+
       it('property changed', inject(function(elementRegistry) {
 
         // given
@@ -7356,6 +7388,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         // then
         expect(getBusinessObject(subProcess).get('completionCondition').get('body')).to.equal('');
       }));
+
     });
 
 
@@ -7559,6 +7592,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
     describe('update zeebe:LinkedResource', function() {
 
       beforeEach(bootstrap(require('./linked-resource.bpmn').default));
+
 
       it('property changed', inject(function(elementRegistry) {
 
@@ -7803,12 +7837,14 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         expect(message).to.exist;
         expect(message.get('zeebe:modelerTemplate')).to.eql(newTemplate.id);
       }));
+
     });
 
 
     describe('update zeebe:CalledDecision', function() {
 
       beforeEach(bootstrap(require('./business-rule-tasks.bpmn').default));
+
 
       it('property changed', inject(function(elementRegistry) {
 
@@ -7921,12 +7957,14 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         expect(calledDecision.get('decisionId')).to.equal('aDecisionID-new');
         expect(calledDecision.get('resultVariable')).to.equal('aResultVariable-new');
       }));
+
     });
 
 
     describe('update zeebe:script', function() {
 
       beforeEach(bootstrap(require('./task.bpmn').default));
+
 
       it('property changed', inject(function(elementRegistry) {
 
@@ -8068,12 +8106,14 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
 
         expect(taskHeaders).to.not.exist;
       }));
+
     });
 
 
     describe('update zeebe:FormDefinition', function() {
 
       beforeEach(bootstrap(require('./form-definition.bpmn').default));
+
 
       it('property changed', inject(function(elementRegistry) {
 
@@ -8159,12 +8199,14 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         expect(formDefinition.get('externalReference')).to.equal('anExternalFormReference-new');
 
       }));
+
     });
 
 
     describe('update zeebe:AssignmentDefinition', function() {
 
       beforeEach(bootstrap(require('./assignment-definition.bpmn').default));
+
 
       it('property changed', inject(function(elementRegistry) {
 
@@ -8249,12 +8291,14 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         expect(assignmentDefinition).to.exist;
         expect(assignmentDefinition.get('assignee')).to.equal('anAssignee-new');
       }));
+
     });
 
 
     describe('update zeebe:PriorityDefinition', function() {
 
       beforeEach(bootstrap(require('./priority-definition.bpmn').default));
+
 
       it('property changed', inject(function(elementRegistry) {
 
@@ -8339,12 +8383,14 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         expect(priorityDefinition).to.exist;
         expect(priorityDefinition.get('priority')).to.equal(10);
       }));
+
     });
 
 
     describe('update zeebe:JobPriorityDefinition', function() {
 
       beforeEach(bootstrap(require('./job-priority-definition.bpmn').default));
+
 
       it('property changed', inject(function(elementRegistry) {
 
@@ -8429,12 +8475,14 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         expect(jobPriorityDefinition).to.exist;
         expect(jobPriorityDefinition.get('priority')).to.equal(10);
       }));
+
     });
 
 
     describe('update zeebe:TaskSchedule', function() {
 
       beforeEach(bootstrap(require('./task-schedule.bpmn').default));
+
 
       it('property changed', inject(function(elementRegistry) {
 
@@ -8549,6 +8597,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         expect(taskSchedule.get('dueDate')).to.equal('3023-03-01T12:00:00Z');
         expect(taskSchedule.get('followUpDate')).to.equal('3023-03-05T12:00:00Z');
       }));
+
     });
 
 
@@ -8730,6 +8779,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         expect(updatedTimeDuration).to.exist;
         expect(updatedTimeDuration.get('body')).to.equal('');
       }));
+
     });
 
 
@@ -9118,7 +9168,9 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
         // then
         expect(getZeebeProperty(task, 'deduplicationId').get('value')).to.equal('order-events');
       }));
+
     });
+
   });
 
 
@@ -9509,6 +9561,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
           expect(executionListeners).not.to.exist;
         }));
 
+
       it('should apply execution listeners with headers', inject(function(elementRegistry) {
 
         // given
@@ -9548,6 +9601,7 @@ describe('cloud-element-templates/cmd - ChangeElementTemplateHandler', function(
           type: '=template-end'
         });
       }));
+
     });
 
 

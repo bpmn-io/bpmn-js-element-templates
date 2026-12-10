@@ -912,6 +912,7 @@ describe('provider/cloud-element-templates - ElementTemplates', function() {
         }
       ));
 
+
       it('should return all templates when querying by template ID (not element)', inject(
         function(elementTemplates) {
 
@@ -923,6 +924,7 @@ describe('provider/cloud-element-templates - ElementTemplates', function() {
           expect(templates[0].id).to.equal('timer-duration-start-template');
         }
       ));
+
     });
 
   });
@@ -1228,6 +1230,7 @@ describe('provider/cloud-element-templates - ElementTemplates', function() {
       delete Object.prototype[1];
       delete Object.prototype.latest;
     });
+
 
     it('should set templates', inject(function(elementTemplates) {
 
@@ -1792,6 +1795,7 @@ describe('provider/cloud-element-templates - ElementTemplates', function() {
       expect(completionCondition).to.exist;
       expect(is(completionCondition, 'bpmn:Expression'), 'should be a BPMN expression').to.be.true;
     }));
+
   });
 
 
@@ -1855,6 +1859,7 @@ describe('provider/cloud-element-templates - ElementTemplates', function() {
         oldTemplate
       });
     }));
+
   });
 
 
@@ -2282,6 +2287,7 @@ describe('provider/cloud-element-templates - ElementTemplates', function() {
       expect(elementTemplates.getEngines()).to.have.property('camunda');
       expect(elementTemplates.getEngines()).to.not.have.property('invalid');
     }));
+
   });
 
 
@@ -2440,7 +2446,6 @@ describe('provider/cloud-element-templates - ElementTemplates - integration', fu
         zeebe: zeebeModdlePackage
       }
     }));
-
 
     beforeEach(inject(function(elementTemplates) {
       elementTemplates.set(integrationTemplates);

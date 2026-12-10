@@ -1248,6 +1248,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
       beforeEach(bootstrap(require('./task.bpmn').default));
 
+
       it('execute', inject(function(elementRegistry) {
 
         // given
@@ -1787,6 +1788,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
         beforeEach(bootstrap(require('./task.bpmn').default));
 
+
         it('property changed', inject(function(elementRegistry) {
 
           // given
@@ -1940,6 +1942,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
 
         beforeEach(bootstrap(require('./service-task.bpmn').default));
 
+
         it('remove old properties', inject(function(elementRegistry) {
 
           // given
@@ -1975,6 +1978,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
           var type = businessObject.get('camunda:type');
           expect(type).to.equal('${bar}');
         }));
+
       });
 
     });
@@ -1983,6 +1987,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
     describe('update camunda:ExecutionListener', function() {
 
       beforeEach(bootstrap(require('./task.bpmn').default));
+
 
       // We assume that execution listeners cannot be edited through the properties panel and
       // therefore can always be overridden
@@ -2496,6 +2501,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
       describe('bpmn:SignalEventDefinition', function() {
 
         // Scope not yet supported
+
       });
 
     });
@@ -4329,6 +4335,7 @@ describe('element-templates/cmd - ChangeElementTemplateHandler', function() {
       const newTemplate = require('./task-template-elementType-2.json');
 
       beforeEach(bootstrap(require('./task.bpmn').default));
+
 
       it('execute', inject(function(elementRegistry) {
 

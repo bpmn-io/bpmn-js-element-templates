@@ -827,6 +827,7 @@ describe('provider/element-templates - ElementTemplates', function() {
       delete Object.prototype.latest;
     });
 
+
     it('should set templates', inject(function(elementTemplates) {
 
       // when
@@ -1175,6 +1176,7 @@ describe('provider/element-templates - ElementTemplates', function() {
       expect(elementTemplates.getEngines()).to.have.property('camunda');
       expect(elementTemplates.getEngines()).to.not.have.property('invalid');
     }));
+
   });
 
 });

@@ -31,6 +31,7 @@ describe('assets', function() {
     });
 
   });
+
 });
 
 function verifyExists(relativePath) {

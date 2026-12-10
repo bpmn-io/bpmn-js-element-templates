@@ -419,6 +419,7 @@ describe('provider/cloud-element-templates - ElementTemplatesPropertiesProvider'
         expect(changeSpy).to.have.been.calledWithMatch({ element });
       })
     );
+
   });
 
 
@@ -479,6 +480,7 @@ describe('provider/cloud-element-templates - ElementTemplatesPropertiesProvider'
         })
       );
     });
+
   });
 
 
@@ -622,6 +624,7 @@ describe('provider/cloud-element-templates - ElementTemplatesPropertiesProvider'
         expect(template).to.not.exist;
       })
     );
+
   });
 
 
@@ -683,7 +686,9 @@ describe('provider/cloud-element-templates - ElementTemplatesPropertiesProvider'
         expect(template).to.have.property('version', 3);
       })
     );
+
   });
+
 
   describe('engines', function() {
 
@@ -1121,7 +1126,9 @@ describe('provider/cloud-element-templates - ElementTemplatesPropertiesProvider'
         expect(entry).to.exist;
         expect(domQuery('label', entry)).to.have.property('textContent', 'Input that appears when checkbox is INACTIVE');
       }));
+
     });
+
   });
 
 

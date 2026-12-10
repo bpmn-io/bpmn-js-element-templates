@@ -1416,6 +1416,7 @@ describe('provider/element-templates - CustomProperties', function() {
 
       expect(description).to.not.exist;
     });
+
   });
 
 
@@ -1992,7 +1993,9 @@ describe('provider/element-templates - CustomProperties', function() {
       // then
       expect(input.placeholder).to.eql('Placeholder');
     });
+
   });
+
 });
 
 

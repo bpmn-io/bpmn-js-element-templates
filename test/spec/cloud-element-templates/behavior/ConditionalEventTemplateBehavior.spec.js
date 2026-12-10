@@ -112,6 +112,7 @@ describe('provider/cloud-element-templates - ConditionalEventTemplateBehavior', 
         expect(getBusinessObject(event).get('zeebe:modelerTemplate')).to.equal('conditional-boundary-event-template');
       }
     ));
+
   });
 
 

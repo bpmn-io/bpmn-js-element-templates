@@ -314,6 +314,7 @@ describe('provider/element-templates - InputProperties', function() {
         expect(inputParameter.get('camunda:name')).to.equal('notCreated');
         expect(inputParameter.get('camunda:value')).to.equal('${foo}');
       }));
+
     });
 
 

@@ -403,7 +403,6 @@ describe('provider/cloud-element-templates - UpdatePropertiesOrderBehavior', fun
         expectOrder(taskHeaders.values, expectedHeaders);
       });
 
-
     });
 
   });

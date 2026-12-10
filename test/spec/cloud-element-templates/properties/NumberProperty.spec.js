@@ -65,6 +65,7 @@ describe('provider/cloud-element-templates - NumberProperty', function() {
 
 
   describe('property', function() {
+
     let entry, input;
 
     beforeEach(inject(async function(elementTemplates) {
@@ -78,6 +79,7 @@ describe('provider/cloud-element-templates - NumberProperty', function() {
       entry = findEntry('custom-entry-numberField.property-0', container);
       input = findInput('number', entry);
     }));
+
 
     it('should render number field', async function() {
 
@@ -117,6 +119,7 @@ describe('provider/cloud-element-templates - NumberProperty', function() {
       // then
       expectProperty('property', 'completionQuantity', initialValue);
     });
+
   });
 
 
@@ -129,6 +132,7 @@ describe('provider/cloud-element-templates - NumberProperty', function() {
       entry = findEntry('custom-entry-numberField.feel.disabled-0', container);
       input = findInput('number', entry);
     });
+
 
     it('should render number field', async function() {
 
@@ -170,6 +174,7 @@ describe('provider/cloud-element-templates - NumberProperty', function() {
       outputEntry = findEntry('custom-entry-numberField.feel.no-feel-1', container);
     });
 
+
     it('should render number field', async function() {
 
       // then
@@ -196,6 +201,7 @@ describe('provider/cloud-element-templates - NumberProperty', function() {
       // then
       expectZeebeOutput('no-feel', 'NumberProperty', '=123');
     });
+
   });
 
 
@@ -208,6 +214,7 @@ describe('provider/cloud-element-templates - NumberProperty', function() {
       entry = findEntry('custom-entry-numberField.feel.required-0', container);
       input = domQuery('.bio-properties-panel-feel-editor-container', entry);
     });
+
 
     it('should render as FEEL field', async function() {
 
@@ -239,6 +246,7 @@ describe('provider/cloud-element-templates - NumberProperty', function() {
       entry = findEntry('custom-entry-numberField.feel.static-0', container);
       input = findInput('number', entry);
     });
+
 
     it('should render number field', async function() {
 
@@ -394,7 +402,6 @@ describe('provider/cloud-element-templates - NumberProperty', function() {
       });
 
     });
-
 
   });
 

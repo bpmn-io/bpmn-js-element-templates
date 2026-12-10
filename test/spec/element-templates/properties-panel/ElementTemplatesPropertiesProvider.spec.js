@@ -402,6 +402,7 @@ describe('provider/element-templates - ElementTemplates', function() {
         expect(groups).to.contain('CamundaPlatform__ExecutionListener');
       })
     );
+
   });
 
 
@@ -432,6 +433,7 @@ describe('provider/element-templates - ElementTemplates', function() {
         expect(changeSpy).to.have.been.calledWithMatch({ element });
       })
     );
+
   });
 
 
@@ -575,6 +577,7 @@ describe('provider/element-templates - ElementTemplates', function() {
         expect(template).to.not.exist;
       })
     );
+
   });
 
 
@@ -604,6 +607,7 @@ describe('provider/element-templates - ElementTemplates', function() {
         expect(selectSpy).to.have.been.calledWithMatch({ element: task });
       })
     );
+
   });
 
 
@@ -675,6 +679,7 @@ describe('provider/element-templates - ElementTemplates', function() {
         expect(template).to.have.property('version', 3);
       })
     );
+
   });
 
 

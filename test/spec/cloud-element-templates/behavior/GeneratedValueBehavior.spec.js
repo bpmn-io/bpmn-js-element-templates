@@ -130,7 +130,9 @@ describe('provider/cloud-element-templates - GeneratedValueBehavior', function()
       expect(correlationKey).to.match(uuidRegex);
       expect(correlationKey).not.to.eql(oldSubscription.get('correlationKey'));
     }));
+
   });
+
 
   describe('apply template', function() {
 
@@ -152,4 +154,5 @@ describe('provider/cloud-element-templates - GeneratedValueBehavior', function()
     }));
 
   });
+
 });

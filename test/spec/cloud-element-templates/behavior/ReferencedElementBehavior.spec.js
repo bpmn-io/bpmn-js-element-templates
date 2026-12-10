@@ -202,6 +202,7 @@ describe('provider/cloud-element-templates - ReferencedElementBehavior', functio
         expect(getSignals()).to.have.lengthOf(initialSignals.length);
       })
     );
+
   });
 
 
@@ -261,6 +262,7 @@ describe('provider/cloud-element-templates - ReferencedElementBehavior', functio
 
       expect(getSignals()).to.have.lengthOf(initialSignals.length - 1);
     }));
+
   });
 
 
@@ -330,6 +332,7 @@ describe('provider/cloud-element-templates - ReferencedElementBehavior', functio
         expect(getSignals()).to.have.lengthOf(initialSignals.length);
       })
     );
+
   });
 
 
@@ -487,6 +490,7 @@ describe('provider/cloud-element-templates - ReferencedElementBehavior', functio
         expect(getMessages()).to.have.lengthOf(initialMessagesCount);
       })
     );
+
   });
 
 
@@ -590,7 +594,9 @@ describe('provider/cloud-element-templates - ReferencedElementBehavior', functio
         expect(pastedSignal).to.eql(copiedSignal);
       })
     );
+
   });
+
 });
 
 
