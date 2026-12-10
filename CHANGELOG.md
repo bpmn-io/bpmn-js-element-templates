@@ -9,6 +9,7 @@ ___Note:__ Yet to be released changes appear here._
 * `FEAT`: offer _Change_ in every template menu ([#317](https://github.com/bpmn-io/bpmn-js-element-templates/issues/317), [#321](https://github.com/bpmn-io/bpmn-js-element-templates/pull/321))
 * `FIX`: keep user input guarded by values a template change sets, e.g. a value mapped by `updatePaths`, a new default, or a preset ([camunda/camunda-modeler#6376](https://github.com/camunda/camunda-modeler/issues/6376))
 * `DEPS`: update to `bpmnlint@12.2.0`
+* `DEPS`: update to `uuid@14.0.3`
 
 ## 2.41.0
 
