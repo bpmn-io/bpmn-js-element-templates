@@ -6,6 +6,8 @@ All notable changes to [bpmn-js-element-templates](https://github.com/bpmn-io/bp
 
 ___Note:__ Yet to be released changes appear here._
 
+## 2.43.0
+
 * `FEAT`: display host diagnostics on configuration chooser cards ([#341](https://github.com/bpmn-io/bpmn-js-element-templates/pull/341))
 * `DEPS`: require `@bpmn-io/properties-panel@^3.62.0`
 
