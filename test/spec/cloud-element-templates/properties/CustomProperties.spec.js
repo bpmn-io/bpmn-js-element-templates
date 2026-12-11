@@ -1843,6 +1843,199 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
   });
 
 
+  describe('configuration diagnostics', function() {
+
+    const ENTRY_ID = 'custom-entry-example.com.configuration-diagnostics-0';
+
+    const instance = {
+      name: 'serviceCredential',
+      metadata: {
+        kind: 'CREDENTIAL',
+        displayName: 'Service credential',
+        configurationTemplate: 'example.com.credential',
+        configurationTemplateVersion: 1
+      }
+    };
+
+    const template = {
+      id: 'example.com.configuration-diagnostics',
+      name: 'Authenticated service request',
+      appliesTo: [ 'bpmn:ServiceTask' ],
+      properties: [ {
+        id: 'credential',
+        label: 'Service credential',
+        type: 'Configuration',
+        configurationTemplate: 'example.com.credential',
+        constraints: { notEmpty: true },
+        binding: {
+          type: 'zeebe:property',
+          name: 'credential'
+        }
+      } ]
+    };
+
+    beforeEach(inject(async function(elementTemplates, configurationInstances) {
+      const element = await expectSelected('RestTask_noData');
+
+      configurationInstances.setState({
+        available: true,
+        selectableInstances: [ instance ],
+        referencedInstances: [ instance ]
+      });
+      elementTemplates.set([ ...templates, template ]);
+
+      await act(() => {
+        elementTemplates.applyTemplate(element, template);
+      });
+    }));
+
+    async function selectCredential() {
+      const entry = findEntry(ENTRY_ID, container);
+
+      await act(() => {
+        fireEvent.click(getConfigurationPlaceholder(entry));
+      });
+      clickConfigurationOption(entry, 'Service credential');
+
+      return entry;
+    }
+
+    function setDiagnostics(eventBus, diagnostics = []) {
+      return act(() => {
+        eventBus.fire('propertiesPanel.setDiagnostics', {
+          diagnostics: { [ ENTRY_ID ]: diagnostics }
+        });
+      });
+    }
+
+    function getDiagnostic(entry) {
+      return domQuery(`[id="${ ENTRY_ID }-diagnostic"]`, entry);
+    }
+
+
+    [ 'info', 'warning', 'error' ].forEach(severity => {
+
+      it(`should display host ${ severity } on the selected card`, inject(async function(eventBus) {
+
+        // given
+        const entry = await selectCredential();
+
+        // when
+        await setDiagnostics(eventBus, [
+          { severity, message: 'The service could not verify this credential.' }
+        ]);
+
+        // then
+        expect(getConfigurationSelected(entry)).to.exist;
+        expect(getDiagnostic(entry).textContent).to.equal('The service could not verify this credential.');
+        expect(domClasses(entry).contains('has-error')).to.equal(severity === 'error');
+        expect(domClasses(entry).contains('has-warning')).to.equal(severity === 'warning');
+        expect(getConfigurationTrigger(entry).getAttribute('aria-describedby')).to.equal(getDiagnostic(entry).id);
+      }));
+
+    });
+
+
+    it('should retain the live region and clear host results when removed', inject(async function(eventBus) {
+
+      // given
+      const entry = await selectCredential();
+      const liveRegion = getDiagnostic(entry);
+
+      expect(liveRegion).to.exist;
+      expect(liveRegion.getAttribute('role')).to.equal('status');
+      expect(liveRegion.textContent).to.equal('');
+
+      await setDiagnostics(eventBus, [
+        { severity: 'warning', message: 'The service could not verify this credential.' }
+      ]);
+
+      expect(getDiagnostic(entry)).to.equal(liveRegion);
+      expect(liveRegion.textContent).to.equal('The service could not verify this credential.');
+
+      // when
+      await setDiagnostics(eventBus);
+
+      // then
+      expect(getDiagnostic(entry)).to.equal(liveRegion);
+      expect(liveRegion.textContent).to.equal('');
+      expect(domClasses(entry).contains('has-warning')).to.be.false;
+      expect(domClasses(entry).contains('has-error')).to.be.false;
+      expect(getConfigurationTrigger(entry).hasAttribute('aria-describedby')).to.be.false;
+    }));
+
+
+    it('should combine host diagnostics with the local constraint error', inject(async function(eventBus) {
+
+      // given
+      const entry = findEntry(ENTRY_ID, container);
+
+      // when
+      await setDiagnostics(eventBus, [
+        { severity: 'warning', message: 'Credential verification is unavailable.' }
+      ]);
+
+      // then
+      expectError(entry, 'Service credential must not be empty.');
+      expect(domClasses(entry).contains('has-error')).to.be.true;
+      expect(domClasses(entry).contains('has-warning')).to.be.false;
+
+      // when
+      await setDiagnostics(eventBus, [
+        { severity: 'error', message: 'A credential is required by the service.' }
+      ]);
+
+      // then
+      expectError(entry, 'A credential is required by the service.');
+
+      // when
+      await setDiagnostics(eventBus);
+
+      // then
+      expectError(entry, 'Service credential must not be empty.');
+      expect(domClasses(entry).contains('has-error')).to.be.true;
+    }));
+
+
+    it('should keep status notes above the host diagnostic', inject(async function(eventBus, configurationInstances) {
+
+      // given
+      const entry = await selectCredential();
+
+      await act(() => {
+        configurationInstances.setState({
+          selectableInstances: [],
+          referencedInstances: []
+        });
+      });
+
+      // when
+      await setDiagnostics(eventBus, [
+        { severity: 'error', message: 'The service rejected this credential.' }
+      ]);
+
+      // then
+      const status = getConfigurationStatus(entry);
+      const diagnostic = getDiagnostic(entry);
+
+      expect(status.textContent).to.equal('Not found on cluster');
+      expect(status.nextElementSibling).to.equal(diagnostic);
+      expect(diagnostic.textContent).to.equal('The service rejected this credential.');
+      expect(domClasses(entry).contains('has-error')).to.be.true;
+      expect(domClasses(entry).contains('has-warning')).to.be.false;
+
+      // when
+      await setDiagnostics(eventBus);
+
+      // then
+      expect(getConfigurationStatus(entry).textContent).to.equal('Not found on cluster');
+      expect(domClasses(entry).contains('has-error')).to.be.false;
+      expect(domClasses(entry).contains('has-warning')).to.be.true;
+    }));
+
+  });
+
+
   describe('configuration', function() {
 
     it('should store metadata on zeebe:Property', inject(async function(elementTemplates, configurationInstances) {

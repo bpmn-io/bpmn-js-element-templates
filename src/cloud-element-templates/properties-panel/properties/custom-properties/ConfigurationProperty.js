@@ -1,7 +1,7 @@
 import { useService } from 'bpmn-js-properties-panel';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from '@bpmn-io/properties-panel/preact/hooks';
-import { CreateIcon, DiagnosticMessage, TooltipEntry, useError, useShowEntryEvent } from '@bpmn-io/properties-panel';
+import { CreateIcon, DiagnosticMessage, TooltipEntry, useDiagnosticClass, useDisplayedDiagnostic, useShowEntryEvent } from '@bpmn-io/properties-panel';
 
 import { getBusinessObject } from 'bpmn-js/lib/util/ModelUtil';
 
@@ -308,14 +308,17 @@ export function ConfigurationProperty(props) {
     [ translate, property ]
   );
 
-  const globalValidationError = useError(id);
   const [ localValidationError, setLocalValidationError ] = useState(null);
 
   useEffect(() => {
     setLocalValidationError(validate(value) || null);
   }, [ validate, value ]);
 
-  const validationError = globalValidationError || localValidationError;
+  const diagnostic = useDisplayedDiagnostic(id, [
+    localValidationError && { severity: 'error', message: localValidationError }
+  ]);
+  const diagnosticClass = useDiagnosticClass(diagnostic);
+  const diagnosticId = `${ id }-diagnostic`;
 
   const ref = useRef(null);
   const showEntryRef = useShowEntryEvent(id);
@@ -532,6 +535,8 @@ export function ConfigurationProperty(props) {
     id
   });
 
+  const statusClass = useDiagnosticClass(status);
+
   const renderConfiguration = () => {
     switch (variant) {
     case VARIANT.ERROR:
@@ -549,6 +554,7 @@ export function ConfigurationProperty(props) {
       return (
         <SelectedConfiguration
           instance={ selected }
+          describedBy={ diagnostic ? diagnosticId : undefined }
           controlId={ controlId }
           disabled={ disabled }
           menuId={ menuId }
@@ -615,8 +621,7 @@ export function ConfigurationProperty(props) {
       class={ classnames(
         'bio-properties-panel-entry',
         'bio-properties-panel-configuration-chooser',
-        status && status.severity === 'warning' ? 'has-warning' : '',
-        validationError ? 'has-error' : ''
+        diagnosticClass || statusClass
       ) }
       data-entry-id={ id }
       data-configuration-state={ variant }>
@@ -682,15 +687,12 @@ export function ConfigurationProperty(props) {
           : null
       }
 
-      {
-        validationError
-          ? (
-            <div class="bio-properties-panel-error">
-              { validationError }
-            </div>
-          )
-          : null
-      }
+      <div id={ diagnosticId } role="status">
+        <DiagnosticMessage
+          diagnostic={ diagnostic }
+          forId={ id }
+          element={ element } />
+      </div>
 
       {
         description
@@ -708,6 +710,7 @@ export function ConfigurationProperty(props) {
 export function SelectedConfiguration(props) {
   const {
     controlId,
+    describedBy,
     disabled,
     instance,
     listboxId,
@@ -724,6 +727,7 @@ export function SelectedConfiguration(props) {
       class="bio-properties-panel-configuration-chooser-card bio-properties-panel-configuration-chooser-card--selected bio-properties-panel-focus-ring"
       interactive
       controlId={ controlId }
+      describedBy={ describedBy }
       disabled={ disabled }
       open={ open }
       listboxId={ listboxId }
@@ -743,6 +747,7 @@ export function SelectedConfiguration(props) {
 function ConfigurationTrigger(props) {
   const {
     children,
+    describedBy,
     disabled,
     id,
     listboxId,
@@ -759,6 +764,7 @@ function ConfigurationTrigger(props) {
       aria-haspopup="listbox"
       aria-expanded={ open }
       aria-controls={ open ? listboxId : undefined }
+      aria-describedby={ describedBy }
       onMouseDown={ open ? (event) => event.preventDefault() : undefined }
       onClick={ disabled ? null : onClick }>
       { children }
@@ -804,6 +810,7 @@ function ConfigurationCard(props) {
     subtitle,
     interactive = false,
     controlId,
+    describedBy,
     disabled,
     open,
     listboxId,
@@ -825,6 +832,7 @@ function ConfigurationCard(props) {
           ? (
             <ConfigurationTrigger
               id={ controlId }
+              describedBy={ describedBy }
               disabled={ disabled }
               listboxId={ listboxId }
               open={ open }
