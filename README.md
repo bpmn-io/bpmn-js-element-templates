@@ -34,6 +34,23 @@ const modeler = new BpmnModeler({
 
 To set an element template from the properties panel, plug-in an [element template chooser](https://github.com/bpmn-io/element-template-chooser). To review the changes of a template update or migration, plug-in an [element template changelog](https://github.com/bpmn-io/element-template-changelog).
 
+### Configuration references
+
+With Camunda 8 element templates, get the configuration references of an element or of the whole diagram:
+
+```javascript
+const elementTemplates = modeler.get('elementTemplates');
+
+elementTemplates.getConfigurationReferences(element); // or omit element for the whole diagram
+// [ { element, name: 'productionConnection', path: [ 'extensionElements', 'values', 0, 'inputParameters', 0, 'source' ] } ]
+
+eventBus.on('configurationReferences.changed', ({ added, removed }) => {
+  // names now (no longer) referenced in the diagram; empty if only paths changed
+});
+```
+
+A reference is any `=camunda.vars.env.<name>` value of a `zeebe:Input#source` or `zeebe:Property#value`, regardless of templates. Paths are relative to the element's business object and may shift, so read the references again on `configurationReferences.changed`.
+
 ## Additional resources
 
 * [About element templates](https://github.com/bpmn-io/element-templates)

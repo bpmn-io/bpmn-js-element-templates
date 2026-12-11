@@ -35,6 +35,7 @@ import { getUpdateSteps } from './util/updatePathsUtil';
 /**
  * @typedef {import('bpmn-js/lib/model/Types').Element} Element
  * @typedef {import('./util/updatePathsUtil').UpdateStep} UpdateStep
+ * @typedef {import('./core/ConfigurationReferences').ConfigurationReference} ConfigurationReference
  */
 
 /**
@@ -274,6 +275,22 @@ export default class ElementTemplates extends DefaultElementTemplates {
     const element = this._templateElementFactory.create(template, options);
 
     return element;
+  }
+
+  /**
+   * Get every `=camunda.vars.env.<name>` reference stored in a
+   * `zeebe:Input#source` or `zeebe:Property#value`, regardless of templates.
+   * Without an element, returns references across the whole diagram.
+   *
+   * Paths are copies relative to each element's business object. Read them
+   * again after `configurationReferences.changed`, including path-only changes.
+   *
+   * @param {Element} [element]
+   *
+   * @return {ConfigurationReference[]}
+   */
+  getConfigurationReferences(element) {
+    return this._injector.get('configurationReferences').get(element);
   }
 
   /**

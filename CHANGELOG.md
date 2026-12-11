@@ -6,6 +6,8 @@ All notable changes to [bpmn-js-element-templates](https://github.com/bpmn-io/bp
 
 ___Note:__ Yet to be released changes appear here._
 
+* `FEAT`: add `elementTemplates.getConfigurationReferences(element?)` and `configurationReferences.changed` ([#344](https://github.com/bpmn-io/bpmn-js-element-templates/pull/344))
+
 ## 2.44.0
 
 * `FEAT`: linting uses custom migration message if available ([#343](https://github.com/bpmn-io/bpmn-js-element-templates/issues/343), [#342](https://github.com/bpmn-io/bpmn-js-element-templates/pull/342))
