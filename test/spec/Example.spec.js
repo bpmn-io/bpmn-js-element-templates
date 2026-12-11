@@ -651,7 +651,7 @@ describe('<BpmnPropertiesPanelRenderer>', function() {
 
     const getChooserDiagnostics = () => diagnostics[ entryId ] || [];
 
-    const failure = [ { severity: 'error', message: DEMO_PROBE_FAILURE_MESSAGE } ];
+    const failure = [ { severity: 'warning', message: DEMO_PROBE_FAILURE_MESSAGE } ];
 
     const toggleProbeFails = () => {
       modelerContainer.querySelector('.ci-toggle-btn').click();
@@ -922,7 +922,7 @@ function createTestUI(modeler) {
           .map(({ name, path }) => ({
             id: element.id,
             path,
-            category: 'error',
+            category: 'warn',
             message: problemsByName.get(name)
           }))
         );
