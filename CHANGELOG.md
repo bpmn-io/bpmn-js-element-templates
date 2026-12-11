@@ -6,6 +6,10 @@ All notable changes to [bpmn-js-element-templates](https://github.com/bpmn-io/bp
 
 ___Note:__ Yet to be released changes appear here._
 
+## 2.44.0
+
+* `FEAT`: linting uses custom migration message if available ([#343](https://github.com/bpmn-io/bpmn-js-element-templates/issues/343), [#342](https://github.com/bpmn-io/bpmn-js-element-templates/pull/342))
+
 ## 2.43.0
 
 * `FEAT`: display host diagnostics on configuration chooser cards ([#341](https://github.com/bpmn-io/bpmn-js-element-templates/pull/341))
