@@ -1936,6 +1936,46 @@ describe('provider/cloud-element-templates - CustomProperties', function() {
     });
 
 
+    it('should restore focus to the chooser when a diagnostic action is removed', inject(async function(eventBus) {
+
+      // given
+      await act(() => {
+        eventBus.fire('propertiesPanel.showEntry', { id: ENTRY_ID });
+      });
+
+      const entry = await selectCredential();
+
+      await setDiagnostics(eventBus, [ {
+        severity: 'error',
+        message: 'The service could not verify this credential.',
+        action: {
+          label: 'Retry check',
+          onClick: () => {}
+        }
+      } ]);
+
+      const action = domQuery('.bio-properties-panel-diagnostic-action', entry);
+      const trigger = getConfigurationTrigger(entry);
+
+      expect(action).to.exist;
+      expect(trigger.id).to.equal(`bio-properties-panel-${ ENTRY_ID }`);
+
+      // when
+      const focusSpy = spy(trigger, 'focus');
+
+      try {
+        action.focus();
+        await setDiagnostics(eventBus);
+
+        // then
+        expect(entry.contains(action)).to.be.false;
+        expect(focusSpy).to.have.been.calledOnce;
+      } finally {
+        focusSpy.restore();
+      }
+    }));
+
+
     it('should retain the live region and clear host results when removed', inject(async function(eventBus) {
 
       // given

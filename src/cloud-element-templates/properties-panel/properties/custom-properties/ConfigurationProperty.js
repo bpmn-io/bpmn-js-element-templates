@@ -322,7 +322,7 @@ export function ConfigurationProperty(props) {
 
   const ref = useRef(null);
   const showEntryRef = useShowEntryEvent(id);
-  const controlId = `${ id }-control`;
+  const controlId = `bio-properties-panel-${ id }`;
   const listboxId = `${ id }-listbox`;
   const menuId = `${ id }-menu`;
   const availabilityRef = useRef({ error, available });
