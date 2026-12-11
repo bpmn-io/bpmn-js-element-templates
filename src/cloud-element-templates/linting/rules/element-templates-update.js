@@ -39,9 +39,11 @@ export default function({ templates = [] }) {
       return;
     }
 
-    const message = update.type === 'migration'
+    const details = elementTemplates.getUpdateDetails(node, update.template);
+
+    const message = details.message || (update.type === 'migration'
       ? 'Element has template migration available.'
-      : 'Element has updated template available.';
+      : 'Element has updated template available.');
 
     reporter.report(node.id, message, {
       name: node.name,
