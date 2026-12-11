@@ -491,6 +491,34 @@ describe('cloud-element-templates/linting', function() {
   });
 
 
+  it('should report the migration path message through the linter plugin', async function() {
+
+    // given
+    const message = 'Migration to REST connector is available.';
+    const customTemplates = templates.map(template => template.id === 'migration-target' ? {
+      ...template,
+      updatePaths: [
+        { ...template.updatePaths[0], message }
+      ]
+    } : template);
+    const linter = new Linter(ElementTemplateLinterPlugin(customTemplates));
+    const { root } = await createProcess('<bpmn:task id="Task_1" zeebe:modelerTemplate="migratable" zeebe:modelerTemplateVersion="1" />');
+
+    // when
+    const result = await linter.lint(root);
+
+    // then
+    expect(result['element-templates/update']).to.have.lengthOf(1);
+    expect(result['element-templates/update'][0]).to.include({
+      id: 'Task_1',
+      message,
+      category: 'info',
+      templateId: 'migration-target',
+      templateVersion: 1
+    });
+  });
+
+
   it('should lint correctly when templates configuration changes', async function() {
 
     // given
