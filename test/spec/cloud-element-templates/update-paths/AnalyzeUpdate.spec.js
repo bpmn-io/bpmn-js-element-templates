@@ -715,6 +715,80 @@ describe('cloud-element-templates - analyze update', function() {
     });
 
 
+    describe('authentication introduced', function() {
+
+      const tokenV1 = { label: 'Token', type: 'String', binding: token };
+
+      const authV2 = { ...authDropdown(authChoices), value: 'bearer' };
+
+      const tokenV2 = tokenField({ property: 'authType', equals: 'bearer' });
+
+      const bearerFromToken = { from: token, to: authenticationType, values: { '*': 'bearer' } };
+
+
+      it('should report token kept only by new default', async function() {
+
+        // given
+        const v1 = rest(1, [ tokenV1 ]);
+
+        const v2 = rest(2, [ authV2, tokenV2 ]);
+
+        const element = given(v1, { 'authentication.token': 'secret' });
+
+        // assuming
+        await expectUpdate(element, v2, { 'authentication.type': 'bearer', 'authentication.token': 'secret' });
+
+        // then
+        expect(analyze(v1, v2)).to.eql([
+          {
+            type: 'drop',
+            reason: 'kept-by-default',
+            binding: token,
+            label: 'Token',
+            oldPath: '/properties/0',
+            newPath: '/properties/0',
+            message: 'Token: carried over by a default only, add an update path'
+          }
+        ]);
+      });
+
+
+      it('should accept token kept by update path, across versions', async function() {
+
+        // given
+        const v1 = rest(1, [ tokenV1 ]);
+
+        const v2 = rest(2, [ authV2, tokenV2 ], [
+          { beforeVersion: 2, hints: [ bearerFromToken ] }
+        ]);
+
+        // bearer renamed, default changed
+        const v3 = rest(3, [
+          authDropdown([
+            { name: 'None', value: 'noAuth' },
+            { name: 'Basic', value: 'basic' },
+            { name: 'Bearer token', value: 'bearerToken' }
+          ]),
+          tokenField({ property: 'authType', equals: 'bearerToken' })
+        ], [
+          ...v2.updatePaths,
+          { beforeVersion: 3, hints: [ { from: authenticationType, to: authenticationType, values: { bearer: 'bearerToken' } } ] }
+        ]);
+
+        const element = given(v1, { 'authentication.token': 'secret' });
+
+        // assuming
+        await expectUpdate(element, v3, { 'authentication.type': 'bearerToken', 'authentication.token': 'secret' });
+
+        // then
+        expect(analyze(v1, v2)).to.be.empty;
+        expect(analyze(v2, v3)).to.be.empty;
+        expect(analyze(v1, v3)).to.be.empty;
+      });
+
+    });
+
+
     describe('API key turned into authentication', function() {
 
       const apiKeyAuth = authDropdown([

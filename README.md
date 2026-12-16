@@ -58,6 +58,8 @@ const { breakingChanges } = analyzeCloudElementTemplateUpdate(oldTemplate, newTe
 
 Breaking changes are user input that is discarded (`drop`), may become invalid (`invalidate`), or is read differently (`reinterpret`), along the [update paths](https://github.com/bpmn-io/element-templates/blob/main/docs/LIFE_CYCLE.md#update-paths) of the new template. Changed patterns need manual review. Changes in what a value means are not detected, so none reported does not prove an update safe.
 
+Input kept only by the default of a new property is reported, too (`kept-by-default`): updates across several versions apply their update paths, but not the defaults of the versions in between. Add an update path that sets the property, so checking each version against the previous one covers updates across versions.
+
 ## Additional resources
 
 * [About element templates](https://github.com/bpmn-io/element-templates)

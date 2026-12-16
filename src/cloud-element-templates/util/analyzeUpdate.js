@@ -25,7 +25,7 @@ import { validateProperty } from './validateProperty';
 
 /**
  * @typedef { 'removed' | 'choice-removed' | 'not-a-choice' | 'overwritten' | 'condition-changed' |
- *   'constraints-changed' | 'pattern-changed' | 'type-changed' | 'feel-changed'
+ *   'constraints-changed' | 'pattern-changed' | 'type-changed' | 'feel-changed' | 'kept-by-default'
  * } BreakingChangeReason
  *
  * @typedef { {
@@ -127,6 +127,20 @@ export function analyzeUpdate(oldTemplate, newTemplate) {
     analyzeGroup(group, analyzed, change, steps, oldTemplate, newTemplate);
   }
 
+  for (const entry of entries) {
+    if (entry.issues.some(({ issue: [ type ] }) => type === 'drop')) {
+      continue;
+    }
+
+    const defaulted = entry.targets
+      .map(({ property }) => getDefaultedDriver(property, steps, oldTemplate, newTemplate))
+      .find(Boolean);
+
+    if (defaulted) {
+      entry.issues.push({ issue: KEPT_BY_DEFAULT, newProperty: defaulted });
+    }
+  }
+
   return {
     breakingChanges: deduplicate(analyzed.flatMap(entry => entry.issues.map(issue => {
       return getBreakingChange(entry, issue, oldTemplate, newTemplate);
@@ -172,7 +186,7 @@ function getBreakingChange({ property, value }, { issue: [ type, reason, message
   const { binding, label } = property;
 
   // a removed property or changed condition affects the property, whatever its value
-  const choice = !isInput(value) && ![ 'removed', 'condition-changed' ].includes(reason);
+  const choice = !isInput(value) && ![ 'removed', 'condition-changed', 'kept-by-default' ].includes(reason);
 
   return {
     type,
@@ -471,6 +485,66 @@ function getTargetIssues(source, targets) {
 const CONDITION_CHANGED = [ 'drop', 'condition-changed', 'may not be carried over, condition changed' ];
 
 const OVERWRITTEN = [ 'drop', 'overwritten', 'not carried over, overwritten by update path' ];
+
+const KEPT_BY_DEFAULT = [ 'drop', 'kept-by-default', 'carried over by a default only, add an update path' ];
+
+/**
+ * Get a property new to the template whose default value alone keeps the given
+ * one active: no update path sets it, and the given property, or one it depends
+ * on, does not apply for each of its values.
+ *
+ * Updates across versions apply update paths, not the defaults of versions in
+ * between, so a later version may drop the value.
+ */
+function getDefaultedDriver(property, steps, oldTemplate, newTemplate, seen = new Set()) {
+  if (seen.has(property)) {
+    return;
+  }
+
+  seen.add(property);
+
+  const { condition } = property;
+
+  for (const simpleCondition of condition ? condition.allMatch || [ condition ] : []) {
+    const related = findProperty(newTemplate, simpleCondition.property);
+
+    if (!related) {
+      continue;
+    }
+
+    const defaulted = getDefaultedDriver(related, steps, oldTemplate, newTemplate, seen);
+
+    if (defaulted) {
+      return defaulted;
+    }
+
+    if (
+      'isActive' in simpleCondition ||
+      related.type === 'Hidden' ||
+      getDefaultFixedValue(related) === undefined ||
+      !isNew(related, steps, oldTemplate)
+    ) {
+      continue;
+    }
+
+    const met = getValues(related).every(value => {
+      return isPropertyActive({ condition: simpleCondition }, newTemplate.properties, () => toStoredValue(related, value));
+    });
+
+    if (!met) {
+      return related;
+    }
+  }
+}
+
+/**
+ * Whether elements of the old template hold no value for a property: none
+ * binds it, and no update path sets it.
+ */
+function isNew(property, steps, oldTemplate) {
+  return !oldTemplate.properties.some(other => isSameBinding(other.binding, property.binding)) &&
+    !steps.some(({ path }) => (path.hints || []).some(({ to }) => isSameBinding(to, property.binding)));
+}
 
 /**
  * Get the old properties the conditions of the given properties refer to, and
