@@ -6,6 +6,8 @@ All notable changes to [bpmn-js-element-templates](https://github.com/bpmn-io/bp
 
 ___Note:__ Yet to be released changes appear here._
 
+* `FEAT`: add `analyzeCloudElementTemplateUpdate` to `bpmn-js-element-templates/core` to find the breaking changes of a template update or migration ([#328](https://github.com/bpmn-io/bpmn-js-element-templates/pull/328))
+
 ## 2.44.0
 
 * `FEAT`: linting uses custom migration message if available ([#343](https://github.com/bpmn-io/bpmn-js-element-templates/issues/343), [#342](https://github.com/bpmn-io/bpmn-js-element-templates/pull/342))

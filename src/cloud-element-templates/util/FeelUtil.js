@@ -21,7 +21,10 @@ const ALWAYS_CAST_TO_FEEL = [
   'zeebe:output'
 ];
 
-function getFeelValue(property) {
+/**
+ * Get the FEEL mode of a property, with the default of its binding.
+ */
+export function getFeelValue(property) {
   if (ALWAYS_CAST_TO_FEEL.includes(property.binding.type)) {
     return property.feel || 'static';
   }
