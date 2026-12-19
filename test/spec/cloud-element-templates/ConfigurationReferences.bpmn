@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_1" isExecutable="true">
+    <bpmn:serviceTask id="NotifyOperationsTask" name="Notify operations" zeebe:modelerTemplate="example.com.send-message">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="example.com:send-message:1" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=camunda.vars.env.productionConnection" target="connection" />
+          <zeebe:input source="operations" target="recipient" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="NotifySalesTask" name="Notify sales" zeebe:modelerTemplate="example.com.send-message">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="example.com:send-message:1" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=camunda.vars.env.productionConnection" target="connection" />
+          <zeebe:input source="sales" target="recipient" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="CopyRecordsTask" name="Copy records" zeebe:modelerTemplate="example.com.copy-records">
+      <bpmn:extensionElements>
+        <zeebe:ioMapping>
+          <zeebe:input source="=camunda.vars.env.stagingConnection" target="sourceConnection" />
+        </zeebe:ioMapping>
+        <zeebe:properties>
+          <zeebe:property name="targetConnection" value="=camunda.vars.env.archiveConnection" />
+        </zeebe:properties>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:task id="ReviewTask" name="Review" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_1">
+      <bpmndi:BPMNShape id="NotifyOperationsTask_di" bpmnElement="NotifyOperationsTask">
+        <dc:Bounds x="160" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NotifySalesTask_di" bpmnElement="NotifySalesTask">
+        <dc:Bounds x="300" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CopyRecordsTask_di" bpmnElement="CopyRecordsTask">
+        <dc:Bounds x="440" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReviewTask_di" bpmnElement="ReviewTask">
+        <dc:Bounds x="580" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
